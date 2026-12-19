@@ -122,6 +122,26 @@
               ]
             }
           },
+          { id: 'sameplacewego', tag: 'Real-world Meet-up Game', title: 'Same Place We Go', img: '/assets/Same_1.png', fullWidth: false,
+             details: {
+              coverImg: '/assets/Same_2.png',
+              subtitle: 'Real-world Meet-up Game · 不約而同 (Personal Project)',
+              externalLink: 'https://liuyujung.com/sameplacewego',
+              year: '2026',
+              contribution: 'Concept, UX/UI Design, Development',
+              credits: '劉有容(Liu Yu-Jung)',
+              description: `"Stinky tofu." That is the whole instruction. No chat, no hints, no "where are you?" Everyone picks the spot in the city that word means to them, and goes.
+
+              On the way you see only who is still deciding, who is moving, who has arrived. Then the map opens. Pins drop one by one, and you find out whose mind works like yours, down to 100 metres.
+
+              Whoever lands together travels as one from then on. Round after round, the city shrinks to a single point, a place nobody agreed on and everybody found.`,
+              screenshots: [
+                '/assets/portfolio/Same_P_1.png',
+                '/assets/portfolio/Same_P_2.png',
+                '/assets/portfolio/Same_P_3.png',
+              ]
+            }
+          },
           { id: 'popcorn-projection', tag: '2D Platformer Game', title: 'Popcorn Projection', img: '/assets/Pop_1.png', fullWidth: false,
             details: {
               coverImg: '/assets/Pop_2.png', 
@@ -191,26 +211,6 @@
         label: "Service Design",
         quote: "More than thoughtful.",
         projects: [
-          { id: 'sameplacewego', tag: 'Real-world Meet-up Game', title: 'Same Place We Go', img: '/assets/Same_1.png', fullWidth: false,
-             details: {
-              coverImg: '/assets/Same_2.png',
-              subtitle: 'Real-world Meet-up Game · 不約而同 (Personal Project)',
-              externalLink: 'https://liuyujung.com/sameplacewego',
-              year: '2026',
-              contribution: 'Concept, UX/UI Design, Development',
-              credits: '劉有容(Liu Yu-Jung)',
-              description: `"Stinky tofu." That is the whole instruction. No chat, no hints, no "where are you?" Everyone picks the spot in the city that word means to them, and goes.
-
-              On the way you see only who is still deciding, who is moving, who has arrived. Then the map opens. Pins drop one by one, and you find out whose mind works like yours, down to 100 metres.
-
-              Whoever lands together travels as one from then on. Round after round, the city shrinks to a single point, a place nobody agreed on and everybody found.`,
-              screenshots: [
-                '/assets/portfolio/Same_P_1.png',
-                '/assets/portfolio/Same_P_2.png',
-                '/assets/portfolio/Same_P_3.png',
-              ]
-            }
-          },
           { id: 'yamaha', tag: 'Music Education Rebranding', title: 'Yamaha Adults', img: '/assets/Yam_1.png', fullWidth: false,
              details: {
               coverImg: '/assets/Yam_2.png', 
