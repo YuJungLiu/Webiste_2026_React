@@ -126,7 +126,7 @@
              details: {
               coverImg: '/assets/Same_2.png',
               subtitle: 'Real-world Meet-up Game · 不約而同 (Personal Project)',
-              externalLink: 'https://liuyujung.com/sameplacewego',
+              externalLink: 'https://sameplacewego.com',
               year: '2026',
               contribution: 'Concept, UX/UI Design, Development',
               credits: '劉有容(Liu Yu-Jung)',

@@ -1,7 +1,5 @@
 {
   "rewrites": [
-    { "source": "/sameplacewego", "destination": "https://sameplacewego.vercel.app/sameplacewego/" },
-    { "source": "/sameplacewego/:path*", "destination": "https://sameplacewego.vercel.app/sameplacewego/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
