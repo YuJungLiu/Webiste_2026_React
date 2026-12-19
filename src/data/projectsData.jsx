@@ -130,11 +130,11 @@
               year: '2026',
               contribution: 'Concept, UX/UI Design, Development',
               credits: '劉有容(Liu Yu-Jung)',
-              description: `"A place where you can see a rainbow." Go.
+              description: `Same Place We Go is a real-world game where friends try to meet up without saying where.
 
-              You head for the rooftop by the station. Your best friend swears it is the fountain in the park. The quiet one is already on a tram to the sea. No texting, no peeking, just a little status bar telling you everyone else has already arrived, and the creeping fear that they all went somewhere smarter.
+              One player gives a clue, like "the best place to watch the sunset". Everyone picks the spot they think the others will pick, and goes there. No texting, no hints, no peeking at each other's maps.
 
-              Then the pins drop. Two of you are standing on the same rooftop, screaming. Someone is across town, defending a fountain. Whoever finds each other teams up, and the game goes on until the whole gang ends up in the same place, without ever agreeing on it.`,
+              When everyone has arrived, all the pins drop at once. Friends who chose the same place team up and keep playing together, until the whole group finally ends up in one spot. Great minds think alike. This is how you find out if yours do.`,
               screenshots: [
                 '/assets/portfolio/Same_P_1.png',
                 '/assets/portfolio/Same_P_2.png',
