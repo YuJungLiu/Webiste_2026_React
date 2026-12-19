@@ -130,11 +130,11 @@
               year: '2026',
               contribution: 'Concept, UX/UI Design, Development',
               credits: '劉有容(Liu Yu-Jung)',
-              description: `"Stinky tofu." That is the whole instruction. No chat, no hints, no "where are you?" Everyone picks the spot in the city that word means to them, and goes.
+              description: `"A place where you can see a rainbow." Go.
 
-              On the way you see only who is still deciding, who is moving, who has arrived. Then the map opens. Pins drop one by one, and you find out whose mind works like yours, down to 100 metres.
+              You head for the rooftop by the station. Your best friend swears it is the fountain in the park. The quiet one is already on a tram to the sea. No texting, no peeking, just a little status bar telling you everyone else has already arrived, and the creeping fear that they all went somewhere smarter.
 
-              Whoever lands together travels as one from then on. Round after round, the city shrinks to a single point, a place nobody agreed on and everybody found.`,
+              Then the pins drop. Two of you are standing on the same rooftop, screaming. Someone is across town, defending a fountain. Whoever finds each other teams up, and the game goes on until the whole gang ends up in the same place, without ever agreeing on it.`,
               screenshots: [
                 '/assets/portfolio/Same_P_1.png',
                 '/assets/portfolio/Same_P_2.png',
