@@ -191,6 +191,27 @@
         label: "Service Design",
         quote: "More than thoughtful.",
         projects: [
+          { id: 'sameplacewego', tag: 'Real-world Meet-up Game', title: 'Same Place We Go', img: '/assets/Same_1.png', fullWidth: false,
+             details: {
+              coverImg: '/assets/Same_2.png',
+              subtitle: 'Real-world Meet-up Game · 不約而同 (Personal Project)',
+              externalLink: 'https://liuyujung.com/sameplacewego',
+              year: '2026',
+              contribution: 'Concept, UX/UI Design, Development',
+              credits: '劉有容(Liu Yu-Jung)',
+              description: `One word, no talking, everyone sets off alone. Same Place We Go is a real-world game for friends: each round someone writes a prompt, and every player travels to the place in the city that fits it best, hoping the others had the same idea.
+
+              Players only see each other's status, never their choices. When everyone has arrived, the round reveals all pins, routes and who met up. Those who meet move on together, until the whole group ends up in the same place.
+
+              Play it |
+              Tap the title above to open the game.`,
+              screenshots: [
+                '/assets/portfolio/Same_P_1.png',
+                '/assets/portfolio/Same_P_2.png',
+                '/assets/portfolio/Same_P_3.png',
+              ]
+            }
+          },
           { id: 'yamaha', tag: 'Music Education Rebranding', title: 'Yamaha Adults', img: '/assets/Yam_1.png', fullWidth: false,
              details: {
               coverImg: '/assets/Yam_2.png', 
