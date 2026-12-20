@@ -125,7 +125,7 @@
           { id: 'sameplacewego', tag: 'Real-world Meet-up Game', title: 'Same Place We Go', img: '/assets/Same_1.png', fullWidth: false,
              details: {
               coverImg: '/assets/Same_2.png',
-              subtitle: 'Real-world Meet-up Game · 不約而同 (Personal Project)',
+              subtitle: 'Real-world Meet-up Game · 集合挑戰 (Personal Project)',
               externalLink: 'https://sameplacewego.com',
               year: '2026',
               contribution: 'Concept, UX/UI Design, Development',
