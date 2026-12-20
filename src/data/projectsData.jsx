@@ -130,7 +130,7 @@
               year: '2026',
               contribution: 'Concept, UX/UI Design, Development',
               credits: '劉有容(Liu Yu-Jung)',
-              videoUrl: 'https://www.youtube.com/embed/5Ymv5BngQ4M',
+              videoUrl: 'https://www.youtube.com/embed/Y3V-BzyphGM',
               description: `Same Place We Go is a real-world game where friends try to meet up without saying where.
 
               One player gives a clue, like "the best place to watch the sunset". Everyone picks the spot they think the others will pick, and goes there. No texting, no hints, no peeking at each other's maps.
