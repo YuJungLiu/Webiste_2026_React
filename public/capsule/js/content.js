@@ -3,6 +3,7 @@
 export const YEAR = 2027;
 export const OPEN_AT = new Date('2028-01-01T00:00:00+08:00');
 export const TEXT_LIMIT = 120;
+export const NAME_LIMIT = 24;
 export const MAX_SCENTS = 5;
 
 // Latvian signs on a 100 x 100 grid. Every line runs at 45 degrees and every sign fills
@@ -65,7 +66,9 @@ export const T = {
     poem: ['小熊彼得走到了森林的入口，', '接下來該去哪裡呢？'],
     invite: '新的一年剛開始。花幾分鐘，給它留下一點期許，明年的第一天，我們再一起打開。',
     privacy: '你寫的我會保密，明年只公布整體統計。',
-    codeLabel: '輸入你的六位存檔碼',
+    nameLabel: '你的名字',
+    nameNeeded: '先寫下你的名字，我才知道這是誰的膠囊。',
+    codeLabel: '六位存檔碼',
     enter: '開始',
     opening: '正在打開',
     codeShort: '存檔碼是六位英文與數字。',
@@ -120,7 +123,9 @@ export const T = {
     poem: ['Peter the little bear has reached the edge of the forest.', 'Where should he go from here?'],
     invite: 'The year has only just begun. Take a few minutes to leave it a hope or two, and on the first day of next year we will open them together.',
     privacy: 'I will keep your words private. Next year, only overall statistics are shared.',
-    codeLabel: 'Enter your six-character code',
+    nameLabel: 'Your name',
+    nameNeeded: 'Write your name first, so I know whose capsule this is.',
+    codeLabel: 'Six-character code',
     enter: 'Begin',
     opening: 'Opening',
     codeShort: 'The code is six letters and numbers.',

@@ -243,7 +243,7 @@ function words(ctx, state, lang) {
   const t = T[lang], x = 126, max = 830;
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   const label = (s, y) => { ctx.fillStyle = '#625F5B'; ctx.font = `500 27px ${SANS}`; ctx.fillText(s, x, y); ctx.fillStyle = INK; };
-  ctx.fillStyle = '#625F5B'; ctx.font = `700 27px ${SANS}`; ctx.fillText(t.title, x, 142);
+  ctx.fillStyle = '#625F5B'; ctx.font = `700 27px ${SANS}`; ctx.fillText([t.title, state.name].filter(Boolean).join('  ·  '), x, 142);
   label(t.wishLead, 262);
   const bottom = fitted(ctx, state.wish, x, 282, max, (s) => Math.floor(430 / (s * 1.45)), lang === 'zh' ? 70 : 62, lang === 'zh' ? [700, KAI] : [600, SANS]);
   label(t.cardProphecy, bottom + 84);
@@ -302,7 +302,7 @@ function record(ctx, canvas, state, lang, tint) {
 
 export async function drawCard(canvas, state, lang) {
   const t = T[lang];
-  const text = [t.title, t.wishLead, t.cardProphecy, t.cardSymbol, t.cardColor, t.cardScent, state.prophecy, state.wish, colorName(state.color, lang),
+  const text = [t.title, state.name || '', t.wishLead, t.cardProphecy, t.cardSymbol, t.cardColor, t.cardScent, state.prophecy, state.wish, colorName(state.color, lang),
     ...SYMBOLS.map((s) => s[lang]), ...SCENTS.map((s) => s[lang][0])].join('');
   // Canvas text needs its font slices loaded up front. Fall back to system fonts when offline.
   await Promise.race([

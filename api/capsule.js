@@ -7,6 +7,7 @@ import { get, put } from '@vercel/blob';
 const SYMBOLS = ['saule', 'aka', 'laima', 'mara', 'jumis', 'zalktis', 'udens', 'koks'];
 const SCENTS = ['citrus', 'mint', 'eucalyptus', 'lavender', 'rose', 'jasmine', 'chamomile', 'pine', 'hinoki', 'sandalwood', 'agarwood', 'vanilla'];
 const TEXT_LIMIT = 120;
+const NAME_LIMIT = 24;
 const MAX_SCENTS = 5;
 
 const reply = (status, body) =>
@@ -20,11 +21,12 @@ async function read(code) {
   return result?.statusCode === 200 ? new Response(result.stream).json() : null;
 }
 
-const text = (value) => (typeof value === 'string' ? value.trim().slice(0, TEXT_LIMIT) : '');
+const text = (value, limit = TEXT_LIMIT) => (typeof value === 'string' ? value.trim().slice(0, limit) : '');
 
 function clean(data) {
   const scents = Array.isArray(data?.scents) ? data.scents : [];
   return {
+    name: text(data?.name, NAME_LIMIT),
     symbol: SYMBOLS.includes(data?.symbol) ? data.symbol : null,
     color: /^#[0-9a-f]{6}$/i.test(data?.color) ? data.color : null,
     prophecy: text(data?.prophecy),
@@ -34,7 +36,7 @@ function clean(data) {
   };
 }
 
-const isComplete = (c) => c.symbol && c.color && c.prophecy && c.wish && c.scents.length > 0;
+const isComplete = (c) => c.name && c.symbol && c.color && c.prophecy && c.wish && c.scents.length > 0;
 
 export async function POST(request) {
   const codes = (process.env.CAPSULE_CODES || '').toUpperCase().split(/[\s,]+/).filter(Boolean);

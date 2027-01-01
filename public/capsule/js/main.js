@@ -1,4 +1,4 @@
-import { T, SYMBOLS, SCENTS, TEXT_LIMIT, OPEN_AT } from './content.js';
+import { T, SYMBOLS, SCENTS, TEXT_LIMIT, NAME_LIMIT, OPEN_AT } from './content.js';
 import { createInk } from './ink.js';
 import { mountWheel, hexToHsl, colorName } from './wheel.js';
 import { BOTTLE_SVG, setLiquid, drop, mountDrag, isFull } from './bottle.js';
@@ -20,9 +20,10 @@ const readLang = () => { try { return localStorage.getItem('capsule-lang'); } ca
 let lang = readLang() || (navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en');
 const t = () => T[lang];
 
-const blank = () => ({ symbol: null, color: null, prophecy: '', wish: '', scents: [], step: 1, sealedAt: null });
+const blank = () => ({ name: '', symbol: null, color: null, prophecy: '', wish: '', scents: [], step: 1, sealedAt: null });
 let state = blank();
 let code = '';
+let entry = { name: '', code: '' };   // what is typed on the welcome form
 let screen = 'welcome';   // welcome | 1..5 | seal | end
 let busy = false;
 let picked = null;         // wheel position before it is confirmed
@@ -88,7 +89,7 @@ function back() {
 }
 
 const centerOf = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
-const payload = () => ({ symbol: state.symbol, color: state.color, prophecy: state.prophecy, wish: state.wish, scents: state.scents, step: state.step });
+const payload = () => ({ name: state.name, symbol: state.symbol, color: state.color, prophecy: state.prophecy, wish: state.wish, scents: state.scents, step: state.step });
 // Drafts are best effort. The seal is the save that has to succeed, and it reports failure.
 const saveDraft = (step) => saveCapsule(code, { ...payload(), step }).catch(() => {});
 
@@ -115,10 +116,13 @@ const VIEWS = {
           <p class="kicker">${t().title}</p>
           <p class="lead">${t().invite}</p>
           <form class="glass gate" novalidate>
+            <label for="name">${t().nameLabel}</label>
+            <input id="name" name="name" maxlength="${NAME_LIMIT}" autocomplete="name" spellcheck="false"
+              aria-describedby="gate-msg" value="${esc(entry.name)}" />
             <label for="code">${t().codeLabel}</label>
             <div class="gate-row">
               <input id="code" name="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"
-                inputmode="text" aria-describedby="gate-msg" value="${esc(code)}" />
+                inputmode="text" aria-describedby="gate-msg" value="${esc(entry.code)}" />
               <button class="btn" type="submit">${t().enter}</button>
             </div>
             <p class="msg" id="gate-msg" role="alert"></p>
@@ -126,20 +130,34 @@ const VIEWS = {
           <p class="privacy">${t().privacy}</p>
         </div>
       </section>`;
-    const form = $('form', stage), input = $('#code'), msg = $('#gate-msg'), btn = $('.btn', form);
-    input.addEventListener('input', () => { msg.textContent = ''; });
+    const form = $('form', stage), input = $('#code'), nameInput = $('#name'), msg = $('#gate-msg'), btn = $('.btn', form);
+    form.addEventListener('input', () => { msg.textContent = ''; entry = { name: nameInput.value, code: input.value }; });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (busy) return;
-      const value = input.value.trim().toUpperCase();
+      const value = input.value.trim().toUpperCase(), name = nameInput.value.replace(/\s+/g, ' ').trim();
+      const needName = () => { msg.textContent = t().nameNeeded; nameInput.focus(); };
       if (!/^[A-Z0-9]{6}$/.test(value)) { msg.textContent = t().codeShort; input.focus(); return; }
       // Same code, same visit: keep what is already on screen instead of reloading an older draft.
-      if (value === code) { go(Math.max(1, state.step), { ...centerOf(btn), ...LIGHT_BLOOM }); return; }
+      if (value === code) {
+        if (!name) { needName(); return; }
+        state.name = name;
+        go(Math.max(1, state.step), { ...centerOf(btn), ...LIGHT_BLOOM });
+        return;
+      }
       btn.disabled = true; btn.textContent = t().opening;
       try {
         const saved = await openCapsule(value);
+        // Returning players may leave the name empty. A new capsule always needs one.
+        if (!saved?.sealedAt && !name && !saved?.name) {
+          btn.disabled = false; btn.textContent = t().enter;
+          needName();
+          return;
+        }
         code = value;
         state = { ...blank(), ...(saved || {}) };
+        if (!state.sealedAt && name) state.name = name;
+        entry = { name: state.name, code };
         picked = null;
         go(state.sealedAt ? 'end' : state.step, { ...centerOf(btn), ...LIGHT_BLOOM });
       } catch (err) {
@@ -332,7 +350,7 @@ const VIEWS = {
         </div>
       </section>`;
     const canvas = $('.card'), btn = $('.keepsake .btn');
-    $('.keepsake .link').addEventListener('click', () => { code = ''; state = blank(); picked = null; go('welcome'); });
+    $('.keepsake .link').addEventListener('click', () => { code = ''; entry = { name: '', code: '' }; state = blank(); picked = null; go('welcome'); });
     prepareCard(canvas, btn);
   },
 };
