@@ -331,7 +331,8 @@ const VIEWS = {
       busy = true;
       btn.disabled = true; btn.textContent = t().sealing; msg.textContent = '';
       try {
-        state = { ...state, ...await seal() };
+        const sealed = await seal();   // sets state.code, so wait before copying state
+        state = { ...state, ...sealed };
         clearDraft();
         busy = false;
         go('end', { ...centerOf(bottle), ...LIGHT_BLOOM });
