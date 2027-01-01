@@ -235,13 +235,9 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 0; bo
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.42)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 10px 24px -18px rgba(60, 54, 46, 0.6);
   transition: transform 0.4s var(--slow), opacity 0.4s;
 }
-.scent i {
-  position: absolute; right: -24px; bottom: -28px; width: 92px; height: 84px; border-radius: 58% 42% 47% 53% / 52% 56% 44% 48%;
-  background: radial-gradient(circle at 38% 36%, color-mix(in srgb, var(--c) 72%, transparent), color-mix(in srgb, var(--c) 42%, transparent) 62%, transparent 74%);
-}
-.scent:nth-child(3n + 2) i { transform: rotate(70deg) scale(1.08); }
-.scent:nth-child(3n) i { transform: rotate(150deg) scale(0.94); }
-.scent b { position: relative; font-size: var(--t-name); font-weight: 700; line-height: 1.35; color: #2b2927; }
+.scent-art { position: absolute; right: 0.5rem; top: 50%; width: clamp(64px, 6vw, 82px); transform: translateY(-50%); opacity: 0.74; transition: opacity 0.4s, transform 0.6s var(--slow); }
+.scent:hover .scent-art { opacity: 0.95; transform: translateY(-50%) rotate(4deg); }
+.scent b { position: relative; font-size: var(--t-name); font-weight: 700; line-height: 1.35; color: var(--ink); }
 .scent span { position: relative; font-size: var(--t-note); line-height: 1.4; color: var(--ink-faint); }
 :lang(en) .scent b { font-size: 1.15rem; }
 .scent:hover { transform: translateY(-3px); }
@@ -328,7 +324,8 @@ button.row:hover { background: rgba(255, 255, 255, 0.5); }
   .bottle-side { gap: 0.5rem; }
   .scents { gap: 0.45rem; }
   .scent { min-height: 62px; padding: 0.45rem 0.65rem; }
-  .scent i { width: 58px; height: 54px; right: -16px; bottom: -20px; }
+  .scent-art { width: 40px; right: 2px; }
+  :lang(en) .scent-art { opacity: 0.34; }   /* longer names run over the drawing */
   .scent b { font-size: 1.15rem; line-height: 1.3; }
   .scent span { font-size: 0.7rem; line-height: 1.3; }
   :lang(en) .scent b { font-size: 0.98rem; }

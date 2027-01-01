@@ -2,6 +2,7 @@ import { T, SYMBOLS, SCENTS, TEXT_LIMIT, NAME_LIMIT, OPEN_AT } from './content.j
 import { createInk } from './ink.js';
 import { mountWheel, hexToHsl, colorName } from './wheel.js';
 import { BOTTLE_SVG, setLiquid, drop, mountDrag, isFull } from './bottle.js';
+import { scentIcon } from './icons.js';
 import { openCapsule, sealCapsule, newCode, readDraft, writeDraft, clearDraft, previewMode } from './store.js';
 import { drawCard, drawForest } from './card.js';
 
@@ -292,7 +293,7 @@ const VIEWS = {
           </div>
           <div class="scents">${SCENTS.map((s) => `
             <button type="button" class="scent" data-scent="${s.id}" style="--c:${s.color}">
-              <i aria-hidden="true"></i><b>${s[lang][0]}</b><span>${s[lang][1]}</span>
+              ${scentIcon(s.id)}<b>${s[lang][0]}</b><span>${s[lang][1]}</span>
             </button>`).join('')}</div>
         </div>
       </section>`;

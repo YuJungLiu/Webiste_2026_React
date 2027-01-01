@@ -2,7 +2,7 @@
 import { MAX_SCENTS } from './content.js';
 
 const FLOOR = 262;   // bottom of the cavity in viewBox units
-const STEP = 25;     // liquid height added per scent
+const STEP = 38;     // liquid height added per scent
 
 export const BOTTLE_SVG = `
 <svg viewBox="0 -70 240 370" aria-hidden="true" class="bottle-svg">
@@ -12,11 +12,11 @@ export const BOTTLE_SVG = `
       <stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/>
       <stop offset="1" stop-color="#fff" stop-opacity=".5"/>
     </linearGradient>
-    <linearGradient id="reedfill" x1="0" x2="1"><stop offset="0" stop-color="#45423f"/><stop offset=".45" stop-color="#8d8985"/><stop offset="1" stop-color="#575451"/></linearGradient>
+    <linearGradient id="reedfill" x1="0" x2="1"><stop offset="0" stop-color="#8a6a4c"/><stop offset=".45" stop-color="#c9a983"/><stop offset="1" stop-color="#9a7858"/></linearGradient>
     <clipPath id="cavity"><rect x="44" y="106" width="152" height="156" rx="9"/></clipPath>
     <filter id="soft" x="-80%" y="-40%" width="260%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
   </defs>
-  <ellipse cx="122" cy="287" rx="104" ry="8" fill="#3a3836" opacity=".16" filter="url(#soft)"/>
+  <ellipse cx="122" cy="287" rx="104" ry="8" fill="#7a5a3c" opacity=".2" filter="url(#soft)"/>
   <rect x="30" y="90" width="180" height="194" rx="17" fill="url(#glass)"/>
   <g transform="rotate(-19 120 70)"><rect class="reed" x="117.5" y="-62" width="5" height="312" rx="2.5" fill="url(#reedfill)"/></g>
   <g transform="rotate(15 120 70)"><rect class="reed" x="117.5" y="-54" width="5" height="306" rx="2.5" fill="url(#reedfill)"/></g>
@@ -24,7 +24,7 @@ export const BOTTLE_SVG = `
     <g class="liquid"><path class="wave" d="M-152 4 Q-114 -3 -76 4 T0 4 T76 4 T152 4 T228 4 T304 4 V180 H-152 Z" fill="url(#liq)"/></g>
     <g class="drops"></g>
   </g>
-  <g fill="none" stroke="#4a4846">
+  <g fill="none" stroke="#6b5544">
     <rect x="30" y="90" width="180" height="194" rx="17" stroke-opacity=".42" stroke-width="1.6"/>
     <rect x="44" y="106" width="152" height="156" rx="9" stroke-opacity=".2"/>
     <path d="M100 90 V62 M140 90 V62" stroke-opacity=".42" stroke-width="1.6"/>

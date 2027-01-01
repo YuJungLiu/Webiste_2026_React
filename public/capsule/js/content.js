@@ -30,18 +30,18 @@ export const SYMBOLS = [
 
 // Scents are told apart by ink depth alone: pale for light notes, near black for deep ones.
 export const SCENTS = [
-  { id: 'citrus', color: '#C4C1BC', zh: ['柑橘', '提振心情'], en: ['Citrus', 'lifts the mood'] },
-  { id: 'mint', color: '#B7B4B0', zh: ['薄荷', '清醒頭腦'], en: ['Mint', 'clears the head'] },
-  { id: 'eucalyptus', color: '#A09D99', zh: ['尤加利', '舒暢呼吸'], en: ['Eucalyptus', 'opens the breath'] },
-  { id: 'lavender', color: '#ACA9A5', zh: ['薰衣草', '安穩入睡'], en: ['Lavender', 'eases into sleep'] },
-  { id: 'rose', color: '#8B8884', zh: ['玫瑰', '溫柔待己'], en: ['Rose', 'softens the heart'] },
-  { id: 'jasmine', color: '#D0CDC8', zh: ['茉莉', '舒展心緒'], en: ['Jasmine', 'loosens worry'] },
-  { id: 'chamomile', color: '#BEBBB6', zh: ['洋甘菊', '撫平焦躁'], en: ['Chamomile', 'calms the nerves'] },
-  { id: 'pine', color: '#575553', zh: ['松', '重振精神'], en: ['Pine', 'restores energy'] },
-  { id: 'hinoki', color: '#787572', zh: ['檜木', '放鬆身心'], en: ['Hinoki', 'unwinds the body'] },
-  { id: 'sandalwood', color: '#676462', zh: ['檀香', '沉澱思緒'], en: ['Sandalwood', 'settles the mind'] },
-  { id: 'agarwood', color: '#363534', zh: ['沉香', '凝神靜心'], en: ['Agarwood', 'deepens the quiet'] },
-  { id: 'vanilla', color: '#D5D2CC', zh: ['香草', '溫暖安心'], en: ['Vanilla', 'feels like home'] },
+  { id: 'citrus', color: '#EBA557', zh: ['柑橘', '提振心情'], en: ['Citrus', 'lifts the mood'] },
+  { id: 'mint', color: '#93BF9F', zh: ['薄荷', '清醒頭腦'], en: ['Mint', 'clears the head'] },
+  { id: 'eucalyptus', color: '#86ABA1', zh: ['尤加利', '舒暢呼吸'], en: ['Eucalyptus', 'opens the breath'] },
+  { id: 'lavender', color: '#A598C8', zh: ['薰衣草', '安穩入睡'], en: ['Lavender', 'eases into sleep'] },
+  { id: 'rose', color: '#D58D8B', zh: ['玫瑰', '溫柔待己'], en: ['Rose', 'softens the heart'] },
+  { id: 'jasmine', color: '#EADFB8', zh: ['茉莉', '舒展心緒'], en: ['Jasmine', 'loosens worry'] },
+  { id: 'chamomile', color: '#EBC66C', zh: ['洋甘菊', '撫平焦躁'], en: ['Chamomile', 'calms the nerves'] },
+  { id: 'pine', color: '#6B8F72', zh: ['松', '重振精神'], en: ['Pine', 'restores energy'] },
+  { id: 'hinoki', color: '#D6B083', zh: ['檜木', '放鬆身心'], en: ['Hinoki', 'unwinds the body'] },
+  { id: 'sandalwood', color: '#BE8A60', zh: ['檀香', '沉澱思緒'], en: ['Sandalwood', 'settles the mind'] },
+  { id: 'agarwood', color: '#6E4C37', zh: ['沉香', '凝神靜心'], en: ['Agarwood', 'deepens the quiet'] },
+  { id: 'vanilla', color: '#EBD595', zh: ['香草', '溫暖安心'], en: ['Vanilla', 'feels like home'] },
 ];
 
 // Approximate values; used only to give the picked color a name.
@@ -113,7 +113,7 @@ export const T = {
     backToReview: '回到確認頁',
     sealSub: '這一年已經封存好了。',
     openCard: '打開祝福卡',
-    seal: '封存這一年',
+    seal: '封存',
     sealing: '正在封存',
     sealFail: '還沒有存成功，你寫的內容還在，請再按一次。',
     yourCode: '你的存檔碼',
@@ -180,7 +180,7 @@ export const T = {
     backToReview: 'Back to review',
     sealSub: 'Your year is sealed.',
     openCard: 'Open your card',
-    seal: 'Seal this year',
+    seal: 'Seal',
     sealing: 'Sealing',
     sealFail: 'It was not saved yet. Your words are still here, so please try again.',
     yourCode: 'Your code',
