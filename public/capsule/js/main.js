@@ -317,9 +317,10 @@ const VIEWS = {
         </div>
       </section>`;
     const bottle = $('.bottle'), inside = $('.inside'), done = $('.blend');
+    const mark = () => stage.querySelectorAll('.scent').forEach((c) => c.setAttribute('aria-pressed', state.scents.includes(c.dataset.scent)));
     const update = (note) => {
       setLiquid(bottle, state.scents.length);
-      stage.querySelectorAll('.scent').forEach((c) => c.setAttribute('aria-disabled', state.scents.includes(c.dataset.scent)));
+      mark();
       inside.innerHTML = note ? `<p>${note}</p>` : !state.scents.length ? `<p>${t().scentEmpty}</p>` :
         state.scents.map((id) => {
           const s = SCENTS.find((x) => x.id === id);
@@ -328,8 +329,11 @@ const VIEWS = {
       done.disabled = !state.scents.length;
     };
     let noteTimer;
+    const takeOut = (id) => { clearTimeout(noteTimer); state.scents = state.scents.filter((x) => x !== id); update(); };
+    // Choosing a scent that is already in the bottle takes it out again.
     mountDrag(stage.querySelectorAll('.scent'), bottle, (id) => {
-      if (busy || state.scents.includes(id)) return;
+      if (busy) return;
+      if (state.scents.includes(id)) { takeOut(id); return; }
       clearTimeout(noteTimer);
       if (isFull(state.scents)) {
         update(t().scentFull);
@@ -338,13 +342,12 @@ const VIEWS = {
       }
       drop(bottle);
       state.scents = [...state.scents, id];
+      mark();
       setTimeout(() => inside.isConnected && update(), ink.calm ? 0 : 420);
     });
     inside.addEventListener('click', (e) => {
       const out = e.target.closest('[data-out]');
-      if (!out || busy) return;
-      state.scents = state.scents.filter((id) => id !== out.dataset.out);
-      update();
+      if (out && !busy) takeOut(out.dataset.out);
     });
     done.addEventListener('click', () => { if (!busy) { saveDraft(5); go('review'); } });
     update();

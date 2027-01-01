@@ -244,7 +244,7 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 0; bo
   position: relative; display: grid; justify-items: start; align-content: center; padding: 0.85rem 1rem; min-height: 86px; text-align: left; overflow: hidden;
   border-radius: var(--radius); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.42)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 10px 24px -18px rgba(60, 54, 46, 0.6);
-  transition: transform 0.4s var(--slow), opacity 0.4s;
+  transition: transform 0.4s var(--slow), opacity 0.4s, background 0.3s, box-shadow 0.3s;
 }
 .scent-art { position: absolute; right: 0.5rem; top: 50%; width: clamp(64px, 6vw, 82px); transform: translateY(-50%); opacity: 0.74; transition: opacity 0.4s, transform 0.6s var(--slow); }
 .scent:hover .scent-art { opacity: 0.95; transform: translateY(-50%) rotate(4deg); }
@@ -252,7 +252,7 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 0; bo
 .scent span { position: relative; font-size: var(--t-note); line-height: 1.4; color: var(--ink-faint); }
 :lang(en) .scent b { font-size: 1.15rem; }
 .scent:hover { transform: translateY(-3px); }
-.scent[aria-disabled="true"] { opacity: 0.34; cursor: default; transform: none; }
+.scent[aria-pressed="true"] { cursor: pointer; background: rgba(222, 200, 172, 0.62); box-shadow: inset 0 0 0 1.5px rgba(140, 104, 72, 0.6); }
 .scent.held { transform: scale(1.04); }
 .scent.lifted { opacity: 0.3; }
 .ghost { position: fixed; z-index: 20; margin: 0; cursor: grabbing; transition: none; pointer-events: none; background: rgba(255, 255, 255, 0.9); box-shadow: 0 24px 40px -18px rgba(50, 44, 36, 0.6); }
