@@ -450,20 +450,40 @@ const VIEWS = {
   },
 };
 
+// iOS can leave "Save Image" out of a share sheet opened by a page (WebKit bug 255544), and
+// browsers inside chat apps often ignore downloads. Holding the image works in both.
+const HOLD_TO_SAVE = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+  || /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+
+function showCard(card) {
+  const box = document.createElement('dialog');
+  box.className = 'save-card';
+  box.innerHTML = `<p>${t().holdToSave}</p><button type="button" class="btn">${t().close}</button>`;
+  const big = card.cloneNode(); big.className = '';
+  box.prepend(big);
+  box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('button')) box.close(); });
+  box.addEventListener('close', () => box.remove());
+  document.body.append(box);
+  box.showModal();
+}
+
 async function prepareCard(canvas, btn) {
   await wait(60);   // let the screen paint before the heavy drawing
   await drawCard(canvas, state, lang);
   const blob = await new Promise((done) => canvas.toBlob(done, 'image/png'));
   if (!btn.isConnected || !blob) return;
-  const file = new File([blob], `time-capsule-2027-${lang}.png`, { type: 'image/png' });
+  // A real image can be long-pressed into the photo library. A canvas cannot.
+  const card = new Image();
+  card.className = 'card'; card.alt = t().cardAlt; card.src = canvas.toDataURL('image/png');
+  await card.decode().catch(() => {});
+  if (!btn.isConnected) return;
+  canvas.replaceWith(card);
   btn.disabled = false; btn.textContent = t().save;
-  btn.addEventListener('click', async () => {
-    // Phones get the share sheet, which is the only route into the photo library on iOS.
-    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); return; } catch (err) { if (err.name === 'AbortError') return; }
-    }
+  btn.addEventListener('click', () => {
+    if (HOLD_TO_SAVE) { showCard(card); return; }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+    a.href = URL.createObjectURL(blob); a.download = `time-capsule-2027-${lang}.png`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     btn.textContent = t().saved;
     setTimeout(() => { if (btn.isConnected) btn.textContent = t().save; }, 2200);
