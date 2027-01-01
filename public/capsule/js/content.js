@@ -4,7 +4,7 @@ export const YEAR = 2027;
 export const OPEN_AT = new Date('2028-01-01T00:00:00+08:00');
 export const TEXT_LIMIT = 120;
 export const NAME_LIMIT = 24;
-export const MAX_SCENTS = 5;
+export const MAX_SCENTS = 3;
 
 // Latvian signs on a 100 x 100 grid. Every line runs at 45 degrees and every sign fills
 // about the same box, so the eight read as one set at a single stroke width.
@@ -99,14 +99,20 @@ export const T = {
     next: '寫好了',
     needText: '寫下一句話，再往前走。',
     scentTitle: '調一瓶屬於今年的香氣',
-    scentSub: '把喜歡的味道拖進瓶子裡，最多五種。點一下也可以。',
+    scentSub: '把喜歡的味道拖進瓶子裡，最多三種。點一下也可以。',
     scentEmpty: '瓶子還空著',
     scentIn: '瓶中',
     scentRemove: '取出',
     scentFull: '瓶子滿了，先取出一種再換。',
     scentDone: '調好了',
     sealTitle: '香氣會慢慢散開，像這一年',
-    sealSub: '封存之後就不能再更改了，你會拿到一組存檔碼，明年用它打開。',
+    reviewStep: '確認',
+    reviewTitle: '封存之前，再看一眼',
+    reviewSub: '想改哪一項，點一下就能回去改。封存之後就不能再更改了。',
+    edit: '修改',
+    backToReview: '回到確認頁',
+    sealSub: '這一年已經封存好了。',
+    openCard: '打開祝福卡',
     seal: '封存這一年',
     sealing: '正在封存',
     sealFail: '還沒有存成功，你寫的內容還在，請再按一次。',
@@ -160,14 +166,20 @@ export const T = {
     next: 'It is written',
     needText: 'Write a sentence before moving on.',
     scentTitle: 'Blend a scent for this year',
-    scentSub: 'Drag the ones you love into the bottle, up to five. Tapping works too.',
+    scentSub: 'Drag the ones you love into the bottle, up to three. Tapping works too.',
     scentEmpty: 'The bottle is still empty',
     scentIn: 'In the bottle',
     scentRemove: 'Take out',
     scentFull: 'The bottle is full. Take one out first.',
     scentDone: 'It is ready',
     sealTitle: 'The scent will unfold slowly, like the year',
-    sealSub: 'Once sealed, nothing can be changed. You will get a code to open it with next year.',
+    reviewStep: 'Review',
+    reviewTitle: 'One last look before it is sealed',
+    reviewSub: 'Tap anything you want to change. Once sealed, it stays as it is.',
+    edit: 'Edit',
+    backToReview: 'Back to review',
+    sealSub: 'Your year is sealed.',
+    openCard: 'Open your card',
     seal: 'Seal this year',
     sealing: 'Sealing',
     sealFail: 'It was not saved yet. Your words are still here, so please try again.',

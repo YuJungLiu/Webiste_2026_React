@@ -307,6 +307,17 @@ function record(ctx, canvas, state, lang, tint) {
   }
 }
 
+// The same trees, far off in the fog, along the foot of every page.
+export function drawForest(canvas) {
+  const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.min(2, devicePixelRatio || 1);
+  canvas.width = w * k; canvas.height = h * k;
+  const ctx = canvas.getContext('2d'), rand = rng(41), unit = h / 420;
+  ctx.scale(k * unit, k * unit);
+  const width = w / unit;
+  for (let x = -20; x < width + 40; x += 34 + rand() * 44) conifer(ctx, rand, x, 400, 130 + rand() * 130, [138, 142, 132], 0.2);
+  for (let x = 10; x < width + 40; x += 90 + rand() * 150) conifer(ctx, rand, x, 430, 190 + rand() * 190, [112, 112, 100], 0.26);
+}
+
 export async function drawCard(canvas, state, lang) {
   const t = T[lang];
   const text = [t.title, state.name || '', t.yourCode, state.code || '', t.wishLead, t.cardProphecy, t.cardSymbol, t.cardColor, t.cardScent, state.prophecy, state.wish, colorName(state.color, lang),

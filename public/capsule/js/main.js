@@ -3,7 +3,7 @@ import { createInk } from './ink.js';
 import { mountWheel, hexToHsl, colorName } from './wheel.js';
 import { BOTTLE_SVG, setLiquid, drop, mountDrag, isFull } from './bottle.js';
 import { openCapsule, sealCapsule, newCode, readDraft, writeDraft, clearDraft, previewMode } from './store.js';
-import { drawCard } from './card.js';
+import { drawCard, drawForest } from './card.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -11,10 +11,15 @@ const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 const stage = $('#stage'), backBtn = $('#back'), progress = $('#progress');
 const ink = createInk($('#ink'));
+const forest = $('#forest');
+let forestWidth = 0;
+// Phones resize the viewport height while scrolling. Only a new width needs new trees.
+const growForest = () => { if (innerWidth !== forestWidth) { forestWidth = innerWidth; drawForest(forest); } };
+addEventListener('resize', growForest); growForest();
 const DEFAULT_COLOR = '#7C9CB0';
 // Only the color step blooms in a hue. Everything else spreads as ink or soft light.
-const INK_BLOOM = { color: '#7A7775' };
-const LIGHT_BLOOM = { color: '#F7F5F0', light: true };
+const INK_BLOOM = { color: '#EEDFC9' };
+const LIGHT_BLOOM = { color: '#FFF5E4', light: true };
 
 const readLang = () => { try { return localStorage.getItem('capsule-lang'); } catch { return null; } };
 let lang = readLang() || (navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en');
@@ -24,8 +29,9 @@ const blank = () => ({ code: '', name: '', symbol: null, color: null, prophecy: 
 // The code is created at the seal. Before that, answers are kept as a draft in this browser.
 let state = { ...blank(), ...(readDraft() || {}) };
 let entry = { name: state.name, code: '', returning: false };   // what is typed on the welcome form
-let screen = 'welcome';   // welcome | 1..5 | seal | end
+let screen = 'welcome';   // welcome | 1..5 | review | seal | end
 let busy = false;
+let editing = false;       // one answer was reopened from the review page
 let picked = null;         // wheel position before it is confirmed
 
 /* ---------- shell ---------- */
@@ -33,32 +39,34 @@ let picked = null;         // wheel position before it is confirmed
 const symbolSvg = (s) => `<svg viewBox="-4 -4 108 108" class="glyph" aria-hidden="true"><path d="${s.d}"/></svg>`;
 
 function renderBar() {
-  const step = screen === 'seal' ? 5 : screen;
+  const step = screen === 'review' ? 6 : screen;
   const inSteps = typeof step === 'number';
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
   document.title = t().title;
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
 
   backBtn.hidden = !inSteps;
-  backBtn.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span>${t().back}</span>`;
-  backBtn.setAttribute('aria-label', t().back);
+  backBtn.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span>${editing ? t().backToReview : t().back}</span>`;
+  backBtn.setAttribute('aria-label', editing ? t().backToReview : t().back);
 
   progress.hidden = !inSteps;
   if (!inSteps) return;
   progress.setAttribute('aria-label', t().progress);
   progress.innerHTML = `
-    <ol style="--done:${(step - 1) / 4}">${t().steps.map((name, i) => {
+    <ol style="--done:${Math.min(1, (step - 1) / 4)}">${t().steps.map((name, i) => {
       const n = i + 1, kind = n < step ? 'done' : n === step ? 'now' : 'todo';
       return `<li class="${kind}"><button type="button" data-step="${n}" ${n >= step ? 'disabled' : ''}
         ${n === step ? 'aria-current="step"' : ''} aria-label="${n} / 5 ${name}"></button></li>`;
     }).join('')}</ol>
-    <p>${step} / 5<b>${t().steps[step - 1]}</b></p>`;
+    <p>${step > 5 ? '' : `${step} / 5`}<b>${t().steps[step - 1] || t().reviewStep}</b></p>`;
 }
 
 function render() {
   document.body.dataset.screen = screen;
   renderBar();
-  ink.setScene(typeof screen === 'number' ? screen : { welcome: 0, seal: 5, end: 6 }[screen]);
+  const depth = typeof screen === 'number' ? screen : { welcome: 0, review: 5, seal: 5.5, end: 6 }[screen];
+  ink.setScene(depth);
+  forest.style.setProperty('--walk', depth / 6);
   ink.setDensity(0);
   VIEWS[screen]();
   if (previewMode) stage.insertAdjacentHTML('beforeend', `<p class="preview-tag">${t().preview}</p>`);
@@ -75,6 +83,7 @@ async function go(next, bloom) {
     await wait(380);
   }
   screen = next;
+  if (typeof next !== 'number') editing = false;
   if (typeof next === 'number') { state.step = next; }
   render();
   if (bloom) ink.dissolve();
@@ -84,12 +93,15 @@ async function go(next, bloom) {
 }
 
 function back() {
-  if (screen === 'seal') return go(5);
+  if (editing) return go('review');
+  if (screen === 'review') return go(5);
   go(screen === 1 ? 'welcome' : screen - 1);
 }
 
 const centerOf = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
 const answers = () => ({ name: state.name, symbol: state.symbol, color: state.color, prophecy: state.prophecy, wish: state.wish, scents: state.scents });
+// An answer changed from the review page goes straight back there.
+const after = (next) => (editing ? 'review' : next);
 const saveDraft = (step) => writeDraft({ ...state, step });
 
 function begin(input, btn, msg) {
@@ -134,7 +146,9 @@ async function seal() {
 backBtn.addEventListener('click', back);
 progress.addEventListener('click', (e) => {
   const n = Number(e.target.dataset?.step);
-  if (n) go(n);
+  if (!n || busy) return;
+  if (screen === 'review') editing = true;
+  go(n);
 });
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
   if (busy || lang === b.dataset.lang) return;
@@ -200,7 +214,7 @@ const VIEWS = {
       b.classList.add('lit');
       $('.signs').classList.add('chosen');
       saveDraft(2);
-      go(2, { ...centerOf($('.glyph', b)), ...LIGHT_BLOOM });
+      go(after(2), { ...centerOf($('.glyph', b)), ...LIGHT_BLOOM });
     }));
   },
 
@@ -233,7 +247,7 @@ const VIEWS = {
       if (busy) return;
       state.color = current;
       saveDraft(3);
-      go(3, { ...centerOf($('.wheel-thumb')), color: current });
+      go(after(3), { ...centerOf($('.wheel-thumb')), color: current });
     });
   },
 
@@ -312,30 +326,54 @@ const VIEWS = {
       state.scents = state.scents.filter((id) => id !== out.dataset.out);
       update();
     });
-    done.addEventListener('click', () => { if (!busy) { saveDraft(5); go('seal'); } });
+    done.addEventListener('click', () => { if (!busy) { saveDraft(5); go('review'); } });
     update();
   },
 
-  seal() {
+  review() {
+    const symbol = SYMBOLS.find((x) => x.id === state.symbol);
+    const scents = state.scents.map((id) => SCENTS.find((x) => x.id === id)[lang][0]);
+    const rows = [
+      `${symbolSvg(symbol)}<b>${symbol[lang]}</b>`,
+      `<i class="swatch" style="background:${esc(state.color)}"></i><b>${colorName(state.color, lang)}</b>`,
+      `<span>${esc(state.prophecy)}</span>`,
+      `<span>${esc(state.wish)}</span>`,
+      `<b>${scents.join(lang === 'zh' ? '、' : ', ')}</b>`,
+    ];
     stage.innerHTML = `
-      <section class="screen sealing">
-        <div class="bottle finale">${BOTTLE_SVG}</div>
-        <header class="head"><h1>${t().sealTitle}</h1><p>${t().sealSub}</p></header>
-        <div class="seal-row"><button type="button" class="btn">${t().seal}</button><p class="msg" role="alert"></p></div>
+      <section class="screen">
+        <header class="head"><h1>${t().reviewTitle}</h1><p>${t().reviewSub}</p></header>
+        <div class="glass review">
+          <label class="row"><span class="row-name">${t().nameLabel}</span>
+            <input id="review-name" maxlength="${NAME_LIMIT}" autocomplete="name" spellcheck="false" value="${esc(state.name)}" /></label>
+          ${rows.map((value, i) => `
+          <button type="button" class="row" data-edit="${i + 1}">
+            <span class="row-name">${t().steps[i]}</span><span class="row-value">${value}</span><span class="row-edit">${t().edit}</span>
+          </button>`).join('')}
+        </div>
+        <div class="seal-now"><button type="button" class="btn">${t().seal}</button><p class="msg" role="alert"></p></div>
       </section>`;
-    const bottle = $('.bottle');
-    setLiquid(bottle, state.scents.map((id) => SCENTS.find((s) => s.id === id).color));
-    const btn = $('.seal-row .btn'), msg = $('.seal-row .msg');
+    const nameInput = $('#review-name'), btn = $('.seal-now .btn'), msg = $('.seal-now .msg');
+    nameInput.addEventListener('input', () => {
+      msg.textContent = '';
+      const name = nameInput.value.replace(/\s+/g, ' ').trim();
+      if (name) { state.name = entry.name = name; saveDraft(5); }
+    });
+    stage.querySelectorAll('[data-edit]').forEach((row) => row.addEventListener('click', () => {
+      if (busy) return;
+      editing = true;
+      go(Number(row.dataset.edit));
+    }));
     btn.addEventListener('click', async () => {
       if (busy) return;
+      if (!nameInput.value.trim()) { msg.textContent = t().nameNeeded; nameInput.focus(); return; }
       busy = true;
       btn.disabled = true; btn.textContent = t().sealing; msg.textContent = '';
       try {
         const sealed = await seal();   // sets state.code, so wait before copying state
         state = { ...state, ...sealed };
-        clearDraft();
         busy = false;
-        go('end', { ...centerOf(bottle), ...LIGHT_BLOOM });
+        go('seal', { ...centerOf(btn), ...LIGHT_BLOOM });
       } catch {
         busy = false;
         msg.textContent = t().sealFail;
@@ -344,7 +382,21 @@ const VIEWS = {
     });
   },
 
+  seal() {
+    stage.innerHTML = `
+      <section class="screen sealing">
+        <div class="bottle finale">${BOTTLE_SVG}</div>
+        <header class="head"><h1>${t().sealTitle}</h1><p>${t().sealSub}</p></header>
+        <div class="seal-row"><button type="button" class="btn">${t().openCard}</button></div>
+      </section>`;
+    const bottle = $('.bottle');
+    setLiquid(bottle, state.scents.map((id) => SCENTS.find((s) => s.id === id).color));
+    $('.seal-row .btn').addEventListener('click', () => go('end', { ...centerOf(bottle), ...LIGHT_BLOOM }));
+  },
+
   end() {
+    // Kept until the code is on screen, so closing the page a moment too early loses nothing.
+    if (readDraft()?.code === state.code) clearDraft();
     const opened = Date.now() >= OPEN_AT.getTime();
     stage.innerHTML = `
       <section class="screen end">
@@ -414,7 +466,7 @@ function mountWriting(key, next) {
     state[key] = area.value.replace(/\s+/g, ' ').trim();
     if (!state[key]) { msg.textContent = t().needText; area.focus(); return; }
     saveDraft(next);
-    go(next, { ...centerOf($('.btn', form)), ...INK_BLOOM });
+    go(after(next), { ...centerOf($('.btn', form)), ...INK_BLOOM });
   });
   update();
 }

@@ -6,7 +6,7 @@ const SYMBOLS = ['saule', 'aka', 'laima', 'mara', 'jumis', 'zalktis', 'udens', '
 const SCENTS = ['citrus', 'mint', 'eucalyptus', 'lavender', 'rose', 'jasmine', 'chamomile', 'pine', 'hinoki', 'sandalwood', 'agarwood', 'vanilla'];
 const TEXT_LIMIT = 120;
 const NAME_LIMIT = 24;
-const MAX_SCENTS = 5;
+const MAX_SCENTS = 3;
 
 const reply = (status, body) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });

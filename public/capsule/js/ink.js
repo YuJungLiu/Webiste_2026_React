@@ -1,12 +1,12 @@
-// Full-screen ink wash. One shader drives the gray ambient background and every
-// transition; color only ever appears while a bloom is spreading or drying.
+// Full-screen wash. One shader paints the paper, mist and light behind every page, in the
+// colors of the keepsake card, and the transitions. The chosen color only appears while a bloom spreads or dries.
 
 const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 
 const FRAG = `
 precision highp float;
 uniform vec2 uRes; uniform float uTime;
-uniform float uDensity; uniform vec2 uShift;
+uniform float uDensity; uniform vec2 uShift; uniform float uWarm;
 uniform vec2 uPos; uniform float uR; uniform float uA; uniform vec3 uCol; uniform float uLight;
 
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -18,31 +18,37 @@ float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);
 void main(){
   vec2 uv=gl_FragCoord.xy/uRes;
   float asp=uRes.x/uRes.y;
-  vec2 p=vec2(uv.x*asp,uv.y)*1.5+uShift;
-  float t=uTime*.022;
+  vec2 a=vec2(uv.x*asp,uv.y);
+  float t=uTime*.016;
 
-  vec3 paper=mix(vec3(.937,.925,.902),vec3(.988),smoothstep(.0,.75,uv.y));
+  // The same paper as the keepsake card: cream that warms toward the ground.
+  vec3 col=mix(vec3(.952,.914,.852),vec3(.984,.968,.936),smoothstep(0.,.7,uv.y));
 
-  vec2 q=vec2(fbm(p+vec2(t,0.)),fbm(p+vec2(5.2,1.3-t)));
-  vec2 r=vec2(fbm(p+2.6*q+vec2(1.7,9.2)+t),fbm(p+2.6*q+vec2(8.3,2.8)));
-  float n=fbm(p+2.4*r);
+  // Slow, wide mist. One gentle warp only, so it never breaks into veins.
+  vec2 p=a*.95+uShift*.5;
+  vec2 q=vec2(noise(p*1.4+vec2(t,0.)),noise(p*1.4+vec2(5.2,1.3-t)));
+  float n=fbm(p+q*.9);
+  col=mix(col,vec3(.875,.872,.855),smoothstep(.42,.8,n)*(.34+uDensity*.3));
 
-  // Keep the middle quiet so text stays readable.
-  vec2 c=(uv-.5)*vec2(1.25,1.1);
-  float frame=smoothstep(.12,.72,length(c));
-  float body=smoothstep(.44,.82,n+frame*.24+uDensity*.12);
-  float rim=smoothstep(.05,.0,abs(n+frame*.24-.56))*.35;
-  float d=clamp((body*.62+rim*body)*(.28+frame*.8),0.,1.);
-  vec3 col=mix(paper,vec3(.34,.335,.34),d*.5);
+  // Morning light from the upper right.
+  vec2 sun=vec2(asp*.94,1.22);
+  vec2 ray=a-sun;
+  float ang=atan(ray.x,-ray.y);
+  float beam=smoothstep(.35,.85,noise(vec2(ang*7.+3.,t*2.)))*smoothstep(1.7,.25,length(ray));
+  col=mix(col,vec3(1.,.979,.945),clamp(beam*.6+exp(-length(ray)*1.9)*.7,0.,1.));
+
+  // Firelight somewhere ahead. It grows as the story goes deeper.
+  vec2 g=(uv-vec2(.5,-.08))*vec2(min(asp,1.4)*.8,1.25);
+  col=mix(col,vec3(1.,.846,.655),exp(-dot(g,g)*5.5)*uWarm);
 
   if(uA>.001){
-    vec2 a=vec2(uv.x*asp,uv.y),b=vec2(uPos.x*asp,uPos.y);
+    vec2 b=vec2(uPos.x*asp,uPos.y);
     float dist=length(a-b);
     float w=(fbm(a*3.2+q*1.4)-.5)*.75+(fbm(a*11.)-.5)*.16;
     float e=uR-dist+w*smoothstep(0.,.35,uR);
     float cover=smoothstep(0.,.16,e);
     float wet=smoothstep(.12,.0,abs(e-.07));
-    vec3 pig=mix(uCol,uCol*.74,(r.x*.55+wet*.45)*(1.-uLight));
+    vec3 pig=mix(uCol,uCol*.74,(q.x*.45+wet*.4)*(1.-uLight));
     pig=mix(pig,vec3(1.),(1.-uLight)*.16*n);
     float core=exp(-dist*2.2)*uLight;
     pig=mix(pig,vec3(1.,.995,.97),core*.9+uLight*.25*n);
@@ -61,14 +67,14 @@ export function createInk(canvas) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
   const s = {
-    density: 0, densityGoal: 0, shift: [0, 0], shiftGoal: [0, 0],
+    density: 0, densityGoal: 0, warm: 0.2, warmGoal: 0.2, shift: [0, 0], shiftGoal: [0, 0],
     pos: [0.5, 0.5], r: 0, a: 0, col: [1, 1, 1], light: 0, grow: null, fade: null,
   };
 
   const api = {
     calm,
     setDensity(v) { s.densityGoal = v; },
-    setScene(i) { s.shiftGoal = [i * 0.55, i * 0.31]; },
+    setScene(i) { s.shiftGoal = [i * 0.55, i * 0.31]; s.warmGoal = 0.2 + i * 0.075; },
     // Spread from a screen point until the page is covered.
     async bloom(x, y, hex, light = false) {
       s.pos = [x / innerWidth, 1 - y / innerHeight];
@@ -82,7 +88,7 @@ export function createInk(canvas) {
   };
 
   if (!gl) {
-    canvas.style.background = 'linear-gradient(0deg,#EFECE6,#FCFCFC)';
+    canvas.style.background = 'linear-gradient(0deg,#F5E4CC,#FBF7EF)';
     return api;
   }
 
@@ -101,7 +107,7 @@ export function createInk(canvas) {
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'p');
   gl.vertexAttribPointer(gl.getAttribLocation(prog, 'p'), 2, gl.FLOAT, false, 0, 0);
   const u = Object.fromEntries(
-    ['uRes', 'uTime', 'uDensity', 'uShift', 'uPos', 'uR', 'uA', 'uCol', 'uLight']
+    ['uRes', 'uTime', 'uDensity', 'uShift', 'uWarm', 'uPos', 'uR', 'uA', 'uCol', 'uLight']
       .map((name) => [name, gl.getUniformLocation(prog, name)]));
 
   // The wash is soft, so a small buffer looks the same and keeps phones cool.
@@ -120,6 +126,7 @@ export function createInk(canvas) {
     last = now;
     const lerp = (a, b) => a + (b - a) * k;
     s.density = lerp(s.density, s.densityGoal);
+    s.warm = lerp(s.warm, s.warmGoal);
     s.shift = s.shift.map((v, i) => lerp(v, s.shiftGoal[i]));
     if (s.grow) s.r = ease(Math.min(1, (now - s.grow.t0) / s.grow.ms)) * s.grow.far;
     if (s.fade) {
@@ -128,7 +135,7 @@ export function createInk(canvas) {
     }
     gl.uniform2f(u.uRes, canvas.width, canvas.height);
     gl.uniform1f(u.uTime, calm ? 0 : now / 1000);
-    gl.uniform1f(u.uDensity, s.density); gl.uniform2fv(u.uShift, s.shift);
+    gl.uniform1f(u.uDensity, s.density); gl.uniform1f(u.uWarm, s.warm); gl.uniform2fv(u.uShift, s.shift);
     gl.uniform2fv(u.uPos, s.pos); gl.uniform1f(u.uR, s.r); gl.uniform1f(u.uA, s.a);
     gl.uniform3fv(u.uCol, s.col); gl.uniform1f(u.uLight, s.light);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
