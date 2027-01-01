@@ -435,7 +435,7 @@ const VIEWS = {
             <button type="button" class="btn" disabled>${t().saving}</button>
             <button type="button" class="link">${t().leave}</button>
           </div>
-          <p class="note">${opened ? t().endOpen : t().endSealed}</p>
+          ${opened ? `<p class="note">${t().endOpen}</p>` : ''}
         </div>
       </section>`;
     const canvas = $('.card'), btn = $('.keepsake .btn');
