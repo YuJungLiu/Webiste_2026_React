@@ -50,26 +50,30 @@ export function drop(root) {
   g.append(el);
 }
 
-// Drag with any pointer. A plain click or key press adds the card as well.
+// Drag with any pointer. On touch a short hold lifts the card, so a swipe still scrolls
+// the page. A plain tap, click or key press adds the card as well.
 export function mountDrag(cards, bottle, onAdd) {
   for (const card of cards) {
-    let start = null, ghost = null, dragged = false;
+    let start = null, ghost = null, dragged = false, hold;
     const over = (e) => {
       const b = bottle.getBoundingClientRect();
       return e.clientX > b.left - 24 && e.clientX < b.right + 24 && e.clientY > b.top - 24 && e.clientY < b.bottom + 24;
     };
-    const end = () => { ghost?.remove(); ghost = null; start = null; card.classList.remove('lifted'); bottle.classList.remove('near'); };
+    const end = () => { clearTimeout(hold); ghost?.remove(); ghost = null; start = null; card.classList.remove('lifted', 'held'); bottle.classList.remove('near'); };
 
     card.addEventListener('pointerdown', (e) => {
       if (card.getAttribute('aria-disabled') === 'true' || e.button) return;
       const b = card.getBoundingClientRect();
-      start = { x: e.clientX, y: e.clientY, left: b.left, top: b.top, width: b.width, height: b.height };
+      start = { x: e.clientX, y: e.clientY, left: b.left, top: b.top, width: b.width, height: b.height, ready: e.pointerType !== 'touch' };
+      if (!start.ready) hold = setTimeout(() => { start.ready = true; card.classList.add('held'); }, 170);
       dragged = false;
       card.setPointerCapture(e.pointerId);
     });
+    card.addEventListener('touchmove', (e) => { if (start?.ready) e.preventDefault(); }, { passive: false });
     card.addEventListener('pointermove', (e) => {
       if (!start) return;
       const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!start.ready) { if (Math.hypot(dx, dy) > 8) end(); return; }
       if (!ghost) {
         if (Math.hypot(dx, dy) < 6) return;
         dragged = true;

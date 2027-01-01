@@ -307,6 +307,54 @@ function record(ctx, canvas, state, lang, tint) {
   }
 }
 
+// Peter on his way through the forest: a strip with one standing frame, then a walk cycle.
+export const WALK_FRAMES = 8;
+export function drawWalker(canvas, hex) {
+  const fw = 440, fh = 310, k = 0.75;
+  canvas.width = fw * (WALK_FRAMES + 1) * k; canvas.height = fh * k;
+  const ctx = canvas.getContext('2d');
+  const fur = [112, 84, 64], deep = [78, 58, 46], warm = [176, 130, 92], cream = [214, 182, 146], dark = [44, 36, 32];
+  const scarf = mix(rgb(hex), [120, 70, 60], 0.12), soft = { layers: 7, rough: 0.14, depth: 2 };
+
+  // The body never changes, so it is painted once and stamped into every frame.
+  const body = document.createElement('canvas'); body.width = fw * k; body.height = fh * k;
+  const b = body.getContext('2d'), rand = rng(88);
+  b.scale(k, k); b.translate(190, 290);
+  wash(b, rand, ring(-158, -126, 18, 17), deep, 0.92, soft);
+  wash(b, rand, [[-128, -56], [-160, -96], [-154, -150], [-112, -188], [-44, -194], [30, -188], [84, -172], [104, -124], [90, -74], [40, -54], [-60, -48]], fur, 0.97, soft);
+  wash(b, rand, [[-96, -66], [-40, -84], [40, -84], [84, -96], [76, -66], [34, -54], [-56, -50]], warm, 0.42, soft);
+  wash(b, rand, [[70, -196], [42, -176], [6, -168], [-14, -146], [6, -132], [40, -146], [78, -160]], mix(scarf, deep, 0.16), 0.96, soft);
+  wash(b, rand, [[58, -212], [92, -226], [126, -130], [104, -104], [76, -122]], scarf, 0.97, soft);
+  wash(b, rand, ring(98, -236, 20, 20), deep, 0.95, soft);
+  wash(b, rand, ring(146, -242, 19, 19), fur, 0.96, soft);
+  wash(b, rand, ring(147, -240, 9, 9), cream, 0.6, soft);
+  wash(b, rand, ring(130, -184, 61, 55, 12), fur, 0.98, soft);
+  wash(b, rand, ring(180, -167, 29, 21, 10, 0.08), cream, 0.95, soft);
+  wash(b, rand, ring(205, -177, 10, 8), dark, 0.96, { layers: 6, rough: 0.1, depth: 2 });
+  stroke(b, rand, [143, -193], [153, -184], [164, -192], 4.4, 3, dark, 0.9);
+  stroke(b, rand, [200, -161], [190, -152], [179, -156], 3.6, 2.4, dark, 0.85);
+  wash(b, rand, ring(144, -168, 12, 7), [222, 128, 100], 0.34, soft);
+  for (let i = 0; i < 22; i++) {
+    const x = -130 + rand() * 190, y = -76 - rand() * 90;
+    stroke(b, rand, [x, y], [x - 4, y + 5], [x - 11, y + 9], 2.4, 0.8, deep, 0.3);
+  }
+
+  const leg = (r, hip, phase, color, stand) => {
+    const swing = stand ? 0 : Math.sin(phase) * 30, lift = stand ? 0 : Math.max(0, Math.cos(phase)) * 15;
+    const x = hip + swing, y = -lift;
+    wash(ctx, r, [[hip - 31, -106], [hip + 29, -106], [hip + 25 + swing * 0.5, -52], [x + 17, y - 12], [x + 27, y - 3], [x + 20, y + 3], [x - 17, y + 3], [x - 19, y - 16], [hip - 27 + swing * 0.4, -54]], color, 0.96, soft);
+  };
+  for (let i = 0; i <= WALK_FRAMES; i++) {
+    const stand = i === 0, turn = ((i - 1) / WALK_FRAMES) * Math.PI * 2, bob = stand ? 0 : Math.abs(Math.sin(turn * 2)) * 3;
+    ctx.save(); ctx.scale(k, k); ctx.translate(i * fw + 190, 290);
+    wash(ctx, rng(3), ring(6, 2, 168, 11), [70, 56, 44], 0.24, { layers: 5, depth: 2 });
+    leg(rng(5), -82, turn + Math.PI, deep, stand); leg(rng(6), 74, turn + Math.PI * 1.5, deep, stand);
+    ctx.drawImage(body, -190, -290 - bob, fw, fh);
+    leg(rng(7), -108, turn, mix(fur, deep, 0.22), stand); leg(rng(8), 48, turn + Math.PI / 2, mix(fur, deep, 0.22), stand);
+    ctx.restore();
+  }
+}
+
 // The same trees, far off in the fog, along the foot of every page.
 export function drawForest(canvas) {
   const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.min(2, devicePixelRatio || 1);

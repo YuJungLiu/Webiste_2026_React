@@ -23,7 +23,7 @@
 
 html { background: #f9f4ea; -webkit-text-size-adjust: 100%; }
 body {
-  min-height: 100svh; overflow-x: hidden;
+  position: relative; min-height: 100svh; overflow-x: hidden;
   color: var(--ink); font: 400 var(--t-body)/1.75 var(--sans);
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
 }
@@ -40,7 +40,18 @@ button { cursor: pointer; touch-action: manipulation; }
   opacity: 0.62; transform: translateX(calc(var(--walk, 0) * -15%)); transition: transform 2.6s var(--slow), opacity 1.2s;
   -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 55%, transparent 96%); mask-image: linear-gradient(transparent, #000 35%, #000 55%, transparent 96%);
 }
-body:has(#stage.leaving) #forest { opacity: 0; }
+body:has(#stage.leaving) :is(#forest, #bear) { opacity: 0; transition-duration: 2.4s, 0.5s; }
+/* Peter stands at the end of the page, below the content, and walks right as the steps go by. */
+#bear {
+  --tall: clamp(50px, 8svh, 74px);
+  position: absolute; z-index: -1; left: 4%; bottom: 1.6svh; height: var(--tall); width: calc(var(--tall) * 1.42); overflow: hidden; pointer-events: none;
+  opacity: 0.94; translate: calc(var(--walk, 0) * (92vw - var(--tall) * 1.42)) 0; transition: translate 2.4s cubic-bezier(0.4, 0.1, 0.4, 1), opacity 0.8s;
+}
+#bear.back { scale: -1 1; }
+#bear canvas { display: block; height: 100%; width: 900%; }
+#bear.walking canvas { animation: walk 0.95s steps(8) infinite; }
+@keyframes walk { from { transform: translateX(calc(-100% / 9)); } to { transform: translateX(-100%); } }
+body[data-screen="end"] #bear { opacity: 0; }   /* by then he sits by the fire on the card */
 .paper {
   z-index: -1; opacity: 0.2; mix-blend-mode: multiply; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .48 0 0 0 0 .45 0 0 0 .5 -.12'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -105,12 +116,12 @@ body:has(#stage.leaving) .bar > * { opacity: 0; }
 .lang button[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
 /* ---------- screens ---------- */
-#stage { transition: opacity 0.9s var(--slow), filter 0.9s var(--slow); }
+#stage { transition: opacity 0.75s var(--slow), filter 0.75s var(--slow); }
 #stage.leaving { opacity: 0; filter: blur(8px); pointer-events: none; transition-duration: 0.45s; }
 
 .screen {
   min-height: 100svh; width: min(100%, 1120px); margin: 0 auto;
-  padding: 96px 1.25rem max(2rem, env(safe-area-inset-bottom));
+  padding: 88px 1.25rem calc(clamp(50px, 8svh, 74px) + 1rem);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1.4rem, 3.4vh, 2.4rem);
 }
 .head { max-width: 48rem; text-align: center; }
@@ -231,7 +242,7 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 0; bo
 .scents { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; }
 .scent {
   position: relative; display: grid; justify-items: start; align-content: center; padding: 0.85rem 1rem; min-height: 86px; text-align: left; overflow: hidden;
-  border-radius: var(--radius); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  border-radius: var(--radius); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.42)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 10px 24px -18px rgba(60, 54, 46, 0.6);
   transition: transform 0.4s var(--slow), opacity 0.4s;
 }
@@ -242,6 +253,7 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 0; bo
 :lang(en) .scent b { font-size: 1.15rem; }
 .scent:hover { transform: translateY(-3px); }
 .scent[aria-disabled="true"] { opacity: 0.34; cursor: default; transform: none; }
+.scent.held { transform: scale(1.04); }
 .scent.lifted { opacity: 0.3; }
 .ghost { position: fixed; z-index: 20; margin: 0; cursor: grabbing; transition: none; pointer-events: none; background: rgba(255, 255, 255, 0.9); box-shadow: 0 24px 40px -18px rgba(50, 44, 36, 0.6); }
 
@@ -295,49 +307,74 @@ button.row:hover { background: rgba(255, 255, 255, 0.5); }
 
 /* ---------- phones ---------- */
 @media (max-width: 768px) {
-  .bar { height: 68px; padding-inline: 0.6rem; }
+  :root { --t-display: 1.6rem; --t-name: 1.15rem; --t-body: 0.94rem; --edge: clamp(1.6rem, 9.5vw, 2.6rem); }
+  .bar { height: 72px; padding-inline: 1.2rem; }
+  .btn { min-height: 44px; padding: 0.5rem 1.25rem; font-size: 0.9rem; }
+  .bar::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -14px; background: linear-gradient(#fbf7ef 62%, transparent); pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+  /* Only once content slides under the bar, and never over a color transition. */
+  body.scrolled:not(:has(#stage.leaving)) .bar::before { opacity: 1; }
   .bar-back span { display: none; }
   .bar-back { min-width: 44px; }
-  .screen { padding-top: 84px; }
   .lang button { min-width: 36px; }
+  /* Room at the end of every page for Peter and the trees. */
+  .screen { padding: 104px var(--edge) calc(8svh + 3rem); gap: 2rem; }
+  .head p { margin-top: 0.9rem; line-height: 1.85; }
 
-  .welcome { display: flex; flex-direction: column; align-items: stretch; gap: 1.6rem; }
-  .poem { align-self: flex-end; font-size: clamp(1.55rem, 7.2vw, 2.1rem); line-height: 1.65; }
-  :lang(zh-Hant) .poem { font-size: 1.6rem; }
-  :lang(en) .poem { align-self: stretch; max-width: none; font-size: 1.65rem; }
-  .welcome-side { max-width: none; gap: 1rem; }
+  .welcome { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0.7rem 1rem; padding-top: 70px; padding-bottom: calc(8svh + 2rem); }
+  .welcome-side { display: contents; }
+  .poem { grid-area: 1 / 2 / 2 / 3; line-height: 1.7; }
+  :lang(zh-Hant) .poem { font-size: clamp(1.1rem, calc((100svh - 480px) / 15.4), 1.4rem); }
+  :lang(en) .poem { grid-area: 1 / 1 / 2 / 3; max-width: none; font-size: 1.45rem; margin-bottom: 1.6rem; }
+  .kicker { align-self: end; }
+  .lead { grid-column: 1 / 3; margin-top: 0.8rem; line-height: 1.85; }
+  :lang(en) .kicker { grid-column: 1 / 3; }
+  .gate { grid-column: 1 / 3; margin-top: 1.1rem; padding: 1.3rem 1.2rem 0.8rem; }
+  .gate-foot { grid-column: 1 / 3; margin-top: 0.3rem; }
 
-  .signs { grid-template-columns: repeat(4, 1fr); }
-  .sign { padding: 1.3rem 0.2rem 1rem; }
-  .glyph { width: min(13.5vw, 62px); }
-  .sign .word { font-size: 1.15rem; margin-top: 0.5rem; }
-  :lang(en) .sign .word { font-size: 0.88rem; min-height: 2.6em; }
-  .sign .origin { font-size: 0.66rem; }
+  .sign { padding: 1.6rem 0.15rem 1.3rem; }
+  .glyph { width: min(11.5vw, 52px); }
+  .sign .word { font-size: 1rem; margin-top: 0.7rem; }
+  :lang(en) .sign .word { font-size: 0.78rem; line-height: 1.35; min-height: 2.7em; }
+  .sign .origin { font-size: 0.64rem; }
 
-  .palette { flex-direction: column; gap: 1.2rem; }
-  .palette-side { width: min(76vw, 300px); gap: 0.9rem; text-align: center; }
+  .wheel { width: min(62vw, 250px); height: auto; aspect-ratio: 1; }
+  .palette { flex-direction: column; gap: 1.8rem; }
+  .palette-side { width: min(66vw, 270px); gap: 1.1rem; text-align: center; }
   .depth { text-align: left; }
+  .write { padding: 1.5rem 1.3rem 1.2rem; }
+  .write textarea { font-size: 1.08rem; }
 
-  .lab { grid-template-columns: 1fr; gap: 0.9rem; margin-top: -0.9rem; }
-  .bottle { width: min(150px, 21svh); }
-  .inside { min-height: 40px; }
-  .bottle-side { gap: 0.5rem; }
-  .scents { gap: 0.45rem; }
-  .scent { min-height: 62px; padding: 0.45rem 0.65rem; }
-  .scent-art { width: 40px; right: 2px; }
-  :lang(en) .scent-art { opacity: 0.34; }   /* longer names run over the drawing */
-  .scent b { font-size: 1.15rem; line-height: 1.3; }
-  .scent span { font-size: 0.7rem; line-height: 1.3; }
-  :lang(en) .scent b { font-size: 0.98rem; }
-  :lang(en) .scent span { font-size: 0.67rem; }
-  .row { grid-template-columns: 3.6rem minmax(0, 1fr) auto; gap: 0.7rem; padding-inline: 1rem; }
-  :lang(en) .row { grid-template-columns: 4.6rem minmax(0, 1fr) auto; }
-  .finale { width: min(210px, 32svh); }
+  /* The bottle stays in view while the cards scroll past. */
+  .lab { grid-template-columns: 1fr; gap: 1rem; }
+  body[data-screen="5"] .screen { padding-top: 92px; padding-bottom: calc(8svh + 2rem); gap: 1.3rem; }
+  .bottle-side {
+    position: sticky; top: 80px; z-index: 2; grid-template-columns: 74px minmax(0, 1fr); align-items: center; justify-items: start; gap: 0.5rem 1.1rem; padding: 0.9rem 1rem;
+    border-radius: var(--radius); background: rgba(253, 248, 239, 0.84); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 16px 34px -24px rgba(120, 88, 56, 0.6);
+  }
+  .bottle-side .bottle { grid-row: 1 / 3; width: 74px; }
+  .inside { align-self: end; min-height: 38px; justify-content: flex-start; }
+  .inside p { text-align: left; }
+  .inside button { min-height: 32px; padding: 0 0.55rem; font-size: 0.8rem; }
+  .blend { align-self: start; }
+  .scents { grid-template-columns: repeat(2, 1fr); gap: 0.5rem 0.6rem; }
+  .scent { min-height: 52px; padding: 0.4rem 0.8rem; }
+  .scent-art { width: 36px; right: 0.4rem; }
+  .scent b { font-size: 0.96rem; line-height: 1.3; }
+  .scent span { font-size: 0.68rem; line-height: 1.3; }
+  :lang(en) .scent b { font-size: 0.86rem; }
+  :lang(en) .scent span { font-size: 0.64rem; white-space: nowrap; }
+  :lang(en) .scent-art { opacity: 0.5; }
 
-  .end { display: flex; flex-direction: column; gap: 2.4rem; }
-  .blessing p { font-size: min(6.6vw, 3.9svh); line-height: 1.55; }
-  :lang(en) .blessing p { font-size: 1.4rem; }
-  .card { width: min(86vw, 420px); }
+  .row { grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: 0.6rem; min-height: 60px; padding: 0.8rem 1.1rem; }
+  :lang(en) .row { grid-template-columns: 4.3rem minmax(0, 1fr) auto; }
+  .finale { width: min(170px, 27svh); }
+
+  .end { display: flex; flex-direction: column; gap: 3.2rem; padding-bottom: 4rem; }
+  .blessing p { font-size: min(5.3vw, 3.5svh); line-height: 1.7; }
+  :lang(en) .blessing p { font-size: 1.25rem; }
+  .card { width: min(74vw, 400px); }
+  .keepsake { gap: 1.3rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

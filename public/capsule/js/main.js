@@ -4,7 +4,7 @@ import { mountWheel, hexToHsl, colorName } from './wheel.js';
 import { BOTTLE_SVG, setLiquid, drop, mountDrag, isFull } from './bottle.js';
 import { scentIcon } from './icons.js';
 import { openCapsule, sealCapsule, newCode, readDraft, writeDraft, clearDraft, previewMode } from './store.js';
-import { drawCard, drawForest } from './card.js';
+import { drawCard, drawForest, drawWalker } from './card.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -14,10 +14,27 @@ const stage = $('#stage'), backBtn = $('#back'), progress = $('#progress');
 const ink = createInk($('#ink'));
 const forest = $('#forest');
 let forestWidth = 0;
+addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
 // Phones resize the viewport height while scrolling. Only a new width needs new trees.
 const growForest = () => { if (innerWidth !== forestWidth) { forestWidth = innerWidth; drawForest(forest); } };
 addEventListener('resize', growForest); growForest();
 const DEFAULT_COLOR = '#7C9CB0';
+const themeColor = $('meta[name="theme-color"]'), PAPER = themeColor.content;
+
+// Peter stands at the foot of the page and walks on with every step, wearing the chosen color.
+const bear = $('#bear'), walker = $('canvas', bear);
+let bearAt = 0, scarf = '', restTimer;
+function walkTo(depth) {
+  const color = state.color || DEFAULT_COLOR;
+  if (color !== scarf) { scarf = color; drawWalker(walker, color); }
+  if (depth === bearAt) return;
+  bear.classList.toggle('back', depth < bearAt);
+  bear.classList.add('walking');
+  bearAt = depth;
+  clearTimeout(restTimer);
+  restTimer = setTimeout(() => bear.classList.remove('walking', 'back'), 2600);
+}
 // Only the color step blooms in a hue. Everything else spreads as ink or soft light.
 const INK_BLOOM = { color: '#EEDFC9' };
 const LIGHT_BLOOM = { color: '#FFF5E4', light: true };
@@ -67,7 +84,8 @@ function render() {
   renderBar();
   const depth = typeof screen === 'number' ? screen : { welcome: 0, review: 5, seal: 5.5, end: 6 }[screen];
   ink.setScene(depth);
-  forest.style.setProperty('--walk', depth / 6);
+  document.body.style.setProperty('--walk', depth / 6);
+  walkTo(depth);
   ink.setDensity(0);
   VIEWS[screen]();
   if (previewMode) stage.insertAdjacentHTML('beforeend', `<p class="preview-tag">${t().preview}</p>`);
@@ -79,6 +97,7 @@ async function go(next, bloom) {
   busy = true;
   stage.classList.add('leaving');
   if (bloom) {
+    themeColor.content = bloom.color;   // the phone's status bar joins in
     await ink.bloom(bloom.x, bloom.y, bloom.color, bloom.light);
   } else {
     await wait(380);
@@ -87,7 +106,7 @@ async function go(next, bloom) {
   if (typeof next !== 'number') editing = false;
   if (typeof next === 'number') { state.step = next; }
   render();
-  if (bloom) ink.dissolve();
+  if (bloom) { ink.dissolve(); themeColor.content = PAPER; }
   stage.classList.remove('leaving');
   stage.focus({ preventScroll: true });
   busy = false;

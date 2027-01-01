@@ -46,15 +46,17 @@ void main(){
     float dist=length(a-b);
     float w=(fbm(a*3.2+q*1.4)-.5)*.75+(fbm(a*11.)-.5)*.16;
     float e=uR-dist+w*smoothstep(0.,.35,uR);
-    float cover=smoothstep(0.,.16,e);
-    float wet=smoothstep(.12,.0,abs(e-.07));
-    vec3 pig=mix(uCol,uCol*.74,(q.x*.45+wet*.4)*(1.-uLight));
+    // Fog gathers: loose wisps run ahead of a wide, soft front.
+    float fog=fbm(a*2.3+q*1.5-(a-b)*(1.-uA)*.9+vec2(0.,-uTime*.04));
+    float cover=clamp(smoothstep(0.,.5,e)+smoothstep(-.3,.25,e)*smoothstep(.42,.72,fog)*.55,0.,1.);
+    float wet=smoothstep(.3,.0,abs(e-.2));
+    vec3 pig=mix(uCol,uCol*.74,(q.x*.4+wet*.18)*(1.-uLight));
     pig=mix(pig,vec3(1.),(1.-uLight)*.16*n);
     float core=exp(-dist*2.2)*uLight;
     pig=mix(pig,vec3(1.,.995,.97),core*.9+uLight*.25*n);
-    // Dissolve unevenly, the way a wash dries.
-    float dry=smoothstep(0.,1.,clamp(uA*1.7-n*.7,0.,1.));
-    col=mix(col,pig,cover*dry);
+    // And scatters: thin patches open first while the rest drifts outward.
+    float thin=smoothstep(0.,.55,uA*1.5-fog);
+    col=mix(col,pig,cover*thin);
   }
   gl_FragColor=vec4(col+(hash(gl_FragCoord.xy)-.5)*.012,1.);
 }`;
@@ -79,12 +81,12 @@ export function createInk(canvas) {
     async bloom(x, y, hex, light = false) {
       s.pos = [x / innerWidth, 1 - y / innerHeight];
       s.col = hexToRgb(hex); s.light = light ? 1 : 0; s.a = 1; s.r = 0; s.fade = null;
-      const ms = calm ? 300 : 1900;
-      const far = Math.hypot(innerWidth / innerHeight, 1) + 0.7;
+      const ms = calm ? 300 : 1450;
+      const far = Math.hypot(innerWidth / innerHeight, 1) + 1;
       s.grow = { t0: performance.now(), ms, far };
       await wait(ms);
     },
-    dissolve() { s.fade = { t0: performance.now(), ms: calm ? 300 : 2200 }; },
+    dissolve() { s.fade = { t0: performance.now(), ms: calm ? 300 : 1150 }; },
   };
 
   if (!gl) {
