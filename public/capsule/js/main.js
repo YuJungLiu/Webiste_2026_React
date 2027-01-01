@@ -322,6 +322,7 @@ const VIEWS = {
       setLiquid(bottle, state.scents.length);
       mark();
       inside.innerHTML = note ? `<p>${note}</p>` : !state.scents.length ? `<p>${t().scentEmpty}</p>` :
+        `<p class="picked">${state.scents.map((id) => SCENTS.find((x) => x.id === id)[lang][0]).join(lang === 'zh' ? '、' : ', ')}</p>` +
         state.scents.map((id) => {
           const s = SCENTS.find((x) => x.id === id);
           return `<button type="button" data-out="${id}" aria-label="${t().scentRemove} ${s[lang][0]}">${s[lang][0]}<i aria-hidden="true">×</i></button>`;
