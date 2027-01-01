@@ -1,6 +1,6 @@
 // The keepsake card: an ink-wash forest painted on canvas, so the page preview
 // and the downloaded PNG are the same pixels in every browser.
-import { T, SYMBOLS, SCENTS } from './content.js';
+import { T, SYMBOLS, SCENTS, SCENT_COLOR } from './content.js';
 import { colorName } from './wheel.js';
 
 const W = 1080, H = 1920;
@@ -295,7 +295,7 @@ function record(ctx, canvas, state, lang, tint) {
   } while (total > room && size > 18);
   let sx = start;
   for (const s of scents) {
-    ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(sx + size * 0.3, row - size * 0.28, size * 0.3, 0, 7); ctx.fill();
+    ctx.fillStyle = SCENT_COLOR; ctx.beginPath(); ctx.arc(sx + size * 0.3, row - size * 0.28, size * 0.3, 0, 7); ctx.fill();
     ctx.fillStyle = INK; ctx.fillText(s[lang][0], sx + size * 0.85, row);
     sx += ctx.measureText(s[lang][0]).width + size * 1.5;
   }

@@ -1,5 +1,5 @@
 // Scent blending: a square glass bottle, draggable cards, and two crossed reeds.
-import { MAX_SCENTS } from './content.js';
+import { MAX_SCENTS, SCENT_COLOR } from './content.js';
 
 const FLOOR = 262;   // bottom of the cavity in viewBox units
 const STEP = 38;     // liquid height added per scent
@@ -7,7 +7,7 @@ const STEP = 38;     // liquid height added per scent
 export const BOTTLE_SVG = `
 <svg viewBox="0 -70 240 370" aria-hidden="true" class="bottle-svg">
   <defs>
-    <linearGradient id="liq" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="1"></linearGradient>
+    <linearGradient id="liq" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="156"><stop offset="0" stop-color="#C9A680" stop-opacity=".86"/><stop offset="1" stop-color="#A67E5A" stop-opacity=".9"/></linearGradient>
     <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/>
       <stop offset="1" stop-color="#fff" stop-opacity=".5"/>
@@ -38,20 +38,14 @@ export const BOTTLE_SVG = `
   </g>
 </svg>`;
 
-export function setLiquid(root, colors) {
-  const h = Math.max(1, colors.length * STEP);
-  const grad = root.querySelector('#liq');
-  grad.setAttribute('y2', h);
-  // First drop sinks to the bottom, the newest floats on top.
-  grad.innerHTML = [...colors].reverse().map((c, i) =>
-    `<stop offset="${((i + 0.5) / colors.length).toFixed(3)}" stop-color="${c}" stop-opacity=".88"/>`).join('');
-  root.querySelector('.liquid').style.transform = `translate(44px, ${colors.length ? FLOOR - h : FLOOR + 8}px)`;
+export function setLiquid(root, count) {
+  root.querySelector('.liquid').style.transform = `translate(44px, ${count ? FLOOR - count * STEP : FLOOR + 8}px)`;
 }
 
-export function drop(root, color) {
+export function drop(root) {
   const g = root.querySelector('.drops');
   const el = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-  for (const [k, v] of Object.entries({ cx: 120, cy: 108, rx: 7, ry: 10, fill: color })) el.setAttribute(k, v);
+  for (const [k, v] of Object.entries({ cx: 120, cy: 108, rx: 7, ry: 10, fill: SCENT_COLOR })) el.setAttribute(k, v);
   el.addEventListener('animationend', () => el.remove());
   g.append(el);
 }

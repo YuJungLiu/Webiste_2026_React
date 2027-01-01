@@ -292,19 +292,19 @@ const VIEWS = {
             <button type="button" class="btn blend">${t().scentDone}</button>
           </div>
           <div class="scents">${SCENTS.map((s) => `
-            <button type="button" class="scent" data-scent="${s.id}" style="--c:${s.color}">
+            <button type="button" class="scent" data-scent="${s.id}">
               ${scentIcon(s.id)}<b>${s[lang][0]}</b><span>${s[lang][1]}</span>
             </button>`).join('')}</div>
         </div>
       </section>`;
     const bottle = $('.bottle'), inside = $('.inside'), done = $('.blend');
     const update = (note) => {
-      setLiquid(bottle, state.scents.map((id) => SCENTS.find((s) => s.id === id).color));
+      setLiquid(bottle, state.scents.length);
       stage.querySelectorAll('.scent').forEach((c) => c.setAttribute('aria-disabled', state.scents.includes(c.dataset.scent)));
       inside.innerHTML = note ? `<p>${note}</p>` : !state.scents.length ? `<p>${t().scentEmpty}</p>` :
         state.scents.map((id) => {
           const s = SCENTS.find((x) => x.id === id);
-          return `<button type="button" data-out="${id}" style="--c:${s.color}" aria-label="${t().scentRemove} ${s[lang][0]}">${s[lang][0]}<i aria-hidden="true">×</i></button>`;
+          return `<button type="button" data-out="${id}" aria-label="${t().scentRemove} ${s[lang][0]}">${s[lang][0]}<i aria-hidden="true">×</i></button>`;
         }).join('');
       done.disabled = !state.scents.length;
     };
@@ -317,7 +317,7 @@ const VIEWS = {
         noteTimer = setTimeout(() => inside.isConnected && update(), 2400);
         return;
       }
-      drop(bottle, SCENTS.find((s) => s.id === id).color);
+      drop(bottle);
       state.scents = [...state.scents, id];
       setTimeout(() => inside.isConnected && update(), ink.calm ? 0 : 420);
     });
@@ -391,7 +391,7 @@ const VIEWS = {
         <div class="seal-row"><button type="button" class="btn">${t().openCard}</button></div>
       </section>`;
     const bottle = $('.bottle');
-    setLiquid(bottle, state.scents.map((id) => SCENTS.find((s) => s.id === id).color));
+    setLiquid(bottle, state.scents.length);
     $('.seal-row .btn').addEventListener('click', () => go('end', { ...centerOf(bottle), ...LIGHT_BLOOM }));
   },
 

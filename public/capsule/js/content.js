@@ -29,19 +29,21 @@ export const SYMBOLS = [
 ];
 
 // Scents are told apart by ink depth alone: pale for light notes, near black for deep ones.
+// One brown for everything in the bottle: liquid, chips and card dots.
+export const SCENT_COLOR = '#B08A66';
 export const SCENTS = [
-  { id: 'citrus', color: '#EBA557', zh: ['柑橘', '提振心情'], en: ['Citrus', 'lifts the mood'] },
-  { id: 'mint', color: '#93BF9F', zh: ['薄荷', '清醒頭腦'], en: ['Mint', 'clears the head'] },
-  { id: 'eucalyptus', color: '#86ABA1', zh: ['尤加利', '舒暢呼吸'], en: ['Eucalyptus', 'opens the breath'] },
-  { id: 'lavender', color: '#A598C8', zh: ['薰衣草', '安穩入睡'], en: ['Lavender', 'eases into sleep'] },
-  { id: 'rose', color: '#D58D8B', zh: ['玫瑰', '溫柔待己'], en: ['Rose', 'softens the heart'] },
-  { id: 'jasmine', color: '#EADFB8', zh: ['茉莉', '舒展心緒'], en: ['Jasmine', 'loosens worry'] },
-  { id: 'chamomile', color: '#EBC66C', zh: ['洋甘菊', '撫平焦躁'], en: ['Chamomile', 'calms the nerves'] },
-  { id: 'pine', color: '#6B8F72', zh: ['松', '重振精神'], en: ['Pine', 'restores energy'] },
-  { id: 'hinoki', color: '#D6B083', zh: ['檜木', '放鬆身心'], en: ['Hinoki', 'unwinds the body'] },
-  { id: 'sandalwood', color: '#BE8A60', zh: ['檀香', '沉澱思緒'], en: ['Sandalwood', 'settles the mind'] },
-  { id: 'agarwood', color: '#6E4C37', zh: ['沉香', '凝神靜心'], en: ['Agarwood', 'deepens the quiet'] },
-  { id: 'vanilla', color: '#EBD595', zh: ['香草', '溫暖安心'], en: ['Vanilla', 'feels like home'] },
+  { id: 'citrus', zh: ['柑橘', '提振心情'], en: ['Citrus', 'lifts the mood'] },
+  { id: 'mint', zh: ['薄荷', '清醒頭腦'], en: ['Mint', 'clears the head'] },
+  { id: 'eucalyptus', zh: ['尤加利', '舒暢呼吸'], en: ['Eucalyptus', 'opens the breath'] },
+  { id: 'lavender', zh: ['薰衣草', '安穩入睡'], en: ['Lavender', 'eases into sleep'] },
+  { id: 'rose', zh: ['玫瑰', '溫柔待己'], en: ['Rose', 'softens the heart'] },
+  { id: 'jasmine', zh: ['茉莉', '舒展心緒'], en: ['Jasmine', 'loosens worry'] },
+  { id: 'chamomile', zh: ['洋甘菊', '撫平焦躁'], en: ['Chamomile', 'calms the nerves'] },
+  { id: 'pine', zh: ['松', '重振精神'], en: ['Pine', 'restores energy'] },
+  { id: 'hinoki', zh: ['檜木', '放鬆身心'], en: ['Hinoki', 'unwinds the body'] },
+  { id: 'sandalwood', zh: ['檀香', '沉澱思緒'], en: ['Sandalwood', 'settles the mind'] },
+  { id: 'agarwood', zh: ['沉香', '凝神靜心'], en: ['Agarwood', 'deepens the quiet'] },
+  { id: 'vanilla', zh: ['香草', '溫暖安心'], en: ['Vanilla', 'feels like home'] },
 ];
 
 // Approximate values; used only to give the picked color a name.
