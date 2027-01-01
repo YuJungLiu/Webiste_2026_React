@@ -1,11 +1,11 @@
-// Talks to /api/capsule. Writes are queued so a late draft can never land after the seal.
+// Sealed capsules live behind /api/capsule. Until then the draft stays in this browser.
 
 const ENDPOINT = '/api/capsule';
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const DRAFT_KEY = 'capsule-draft';
 const localKey = (code) => `capsule-preview-${code}`;
 
 export let previewMode = false;
-let queue = Promise.resolve();
 
 async function call(payload) {
   let res;
@@ -30,19 +30,37 @@ async function call(payload) {
   return body;
 }
 
-function localCall({ action, code, data, seal }) {
-  const saved = JSON.parse(localStorage.getItem(localKey(code)) || 'null');
-  if (action === 'open') return { capsule: saved };
-  if (saved?.sealedAt) throw new Error('sealed');
-  const capsule = { ...data, sealedAt: seal ? new Date().toISOString() : null };
+function localCall({ action, code, data }) {
+  if (action === 'open') {
+    const saved = JSON.parse(localStorage.getItem(localKey(code)) || 'null');
+    if (!saved) throw new Error('not_found');
+    return { capsule: saved };
+  }
+  const capsule = { ...data, sealedAt: new Date().toISOString() };
   localStorage.setItem(localKey(code), JSON.stringify(capsule));
   return { capsule };
 }
 
 export const openCapsule = (code) => call({ action: 'open', code }).then((r) => r.capsule);
+export const sealCapsule = (code, data) => call({ action: 'seal', code, data }).then((r) => r.capsule);
 
-export function saveCapsule(code, data, seal = false) {
-  const job = queue.then(() => call({ action: 'save', code, data, seal })).then((r) => r.capsule);
-  queue = job.catch(() => {});
-  return job;
+// Six characters, always mixing letters and digits, without the lookalikes 0/O and 1/I.
+export function newCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code;
+  do {
+    code = [...crypto.getRandomValues(new Uint8Array(6))].map((n) => chars[n % 32]).join('');
+  } while (!/[A-Z]/.test(code) || !/[0-9]/.test(code));
+  return code;
+}
+
+// Browser storage may be blocked or hold something unreadable. The page works without it.
+export function readDraft() {
+  try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { return null; }
+}
+export function writeDraft(draft) {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* keep playing without a draft */ }
+}
+export function clearDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch { /* nothing to clear */ }
 }

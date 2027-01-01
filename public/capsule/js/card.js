@@ -6,6 +6,7 @@ import { colorName } from './wheel.js';
 const W = 1080, H = 1920;
 const KAI = '"LXGW WenKai TC", "Kaiti TC", serif';
 const SANS = 'Manrope, "Noto Sans TC", sans-serif';
+const SERIF = '"EB Garamond", "LXGW WenKai TC", Georgia, serif';
 const INK = '#2F2D2B';
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -245,9 +246,9 @@ function words(ctx, state, lang) {
   const label = (s, y) => { ctx.fillStyle = '#625F5B'; ctx.font = `500 27px ${SANS}`; ctx.fillText(s, x, y); ctx.fillStyle = INK; };
   ctx.fillStyle = '#625F5B'; ctx.font = `700 27px ${SANS}`; ctx.fillText([t.title, state.name].filter(Boolean).join('  ·  '), x, 142);
   label(t.wishLead, 262);
-  const bottom = fitted(ctx, state.wish, x, 282, max, (s) => Math.floor(430 / (s * 1.45)), lang === 'zh' ? 70 : 62, lang === 'zh' ? [700, KAI] : [600, SANS]);
+  const bottom = fitted(ctx, state.wish, x, 282, max, (s) => Math.floor(390 / (s * 1.45)), 54, lang === 'zh' ? [700, KAI] : [500, SERIF]);
   label(t.cardProphecy, bottom + 84);
-  fitted(ctx, state.prophecy, x, bottom + 102, max, (s) => Math.floor(270 / (s * 1.45)), 40, [500, SANS]);
+  fitted(ctx, state.prophecy, x, bottom + 102, max, (s) => Math.floor(250 / (s * 1.45)), 36, [500, SANS]);
 }
 
 // Frosted glass: blur by shrinking and regrowing the pixels underneath.
@@ -269,7 +270,7 @@ function frost(ctx, canvas, x, y, w, h, r) {
 }
 
 function record(ctx, canvas, state, lang, tint) {
-  const t = T[lang], x = 72, y = 1606, w = W - 144, h = 250, left = x + 44, top = y + 36;
+  const t = T[lang], x = 72, y = 1590, w = W - 144, h = 250, left = x + 44, top = y + 36;
   frost(ctx, canvas, x, y, w, h, 20);
   const label = (s, lx, ly) => { ctx.font = `500 23px ${SANS}`; ctx.fillStyle = '#625F5B'; ctx.fillText(s, lx, ly); ctx.fillStyle = INK; };
   const symbol = SYMBOLS.find((s) => s.id === state.symbol);
@@ -298,15 +299,21 @@ function record(ctx, canvas, state, lang, tint) {
     ctx.fillStyle = INK; ctx.fillText(s[lang][0], sx + size * 0.85, row);
     sx += ctx.measureText(s[lang][0]).width + size * 1.5;
   }
+
+  if (state.code) {
+    ctx.textAlign = 'center'; ctx.font = `600 26px ${SANS}`; ctx.fillStyle = '#625F5B';
+    ctx.fillText(`${t.yourCode}  ${state.code}`, W / 2, y + h + 46);
+    ctx.textAlign = 'left';
+  }
 }
 
 export async function drawCard(canvas, state, lang) {
   const t = T[lang];
-  const text = [t.title, state.name || '', t.wishLead, t.cardProphecy, t.cardSymbol, t.cardColor, t.cardScent, state.prophecy, state.wish, colorName(state.color, lang),
+  const text = [t.title, state.name || '', t.yourCode, state.code || '', t.wishLead, t.cardProphecy, t.cardSymbol, t.cardColor, t.cardScent, state.prophecy, state.wish, colorName(state.color, lang),
     ...SYMBOLS.map((s) => s[lang]), ...SCENTS.map((s) => s[lang][0])].join('');
   // Canvas text needs its font slices loaded up front. Fall back to system fonts when offline.
   await Promise.race([
-    Promise.all([...[`700 40px ${KAI}`, ...[500, 600, 700].map((w) => `${w} 40px ${SANS}`)].map((font) => document.fonts.load(font, text))]).catch(() => {}),
+    Promise.all([...[`700 40px ${KAI}`, `500 40px ${SERIF}`, ...[500, 600, 700].map((w) => `${w} 40px ${SANS}`)].map((font) => document.fonts.load(font, text))]).catch(() => {}),
     new Promise((done) => setTimeout(done, 6000)),
   ]);
   canvas.width = W; canvas.height = H;

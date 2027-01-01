@@ -2,7 +2,7 @@ import { T, SYMBOLS, SCENTS, TEXT_LIMIT, NAME_LIMIT, OPEN_AT } from './content.j
 import { createInk } from './ink.js';
 import { mountWheel, hexToHsl, colorName } from './wheel.js';
 import { BOTTLE_SVG, setLiquid, drop, mountDrag, isFull } from './bottle.js';
-import { openCapsule, saveCapsule, previewMode } from './store.js';
+import { openCapsule, sealCapsule, newCode, readDraft, writeDraft, clearDraft, previewMode } from './store.js';
 import { drawCard } from './card.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -20,10 +20,10 @@ const readLang = () => { try { return localStorage.getItem('capsule-lang'); } ca
 let lang = readLang() || (navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en');
 const t = () => T[lang];
 
-const blank = () => ({ name: '', symbol: null, color: null, prophecy: '', wish: '', scents: [], step: 1, sealedAt: null });
-let state = blank();
-let code = '';
-let entry = { name: '', code: '' };   // what is typed on the welcome form
+const blank = () => ({ code: '', name: '', symbol: null, color: null, prophecy: '', wish: '', scents: [], step: 1, sealedAt: null });
+// The code is created at the seal. Before that, answers are kept as a draft in this browser.
+let state = { ...blank(), ...(readDraft() || {}) };
+let entry = { name: state.name, code: '', returning: false };   // what is typed on the welcome form
 let screen = 'welcome';   // welcome | 1..5 | seal | end
 let busy = false;
 let picked = null;         // wheel position before it is confirmed
@@ -89,9 +89,47 @@ function back() {
 }
 
 const centerOf = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
-const payload = () => ({ name: state.name, symbol: state.symbol, color: state.color, prophecy: state.prophecy, wish: state.wish, scents: state.scents, step: state.step });
-// Drafts are best effort. The seal is the save that has to succeed, and it reports failure.
-const saveDraft = (step) => saveCapsule(code, { ...payload(), step }).catch(() => {});
+const answers = () => ({ name: state.name, symbol: state.symbol, color: state.color, prophecy: state.prophecy, wish: state.wish, scents: state.scents });
+const saveDraft = (step) => writeDraft({ ...state, step });
+
+function begin(input, btn, msg) {
+  const name = input.value.replace(/\s+/g, ' ').trim();
+  if (!name) { msg.textContent = t().nameNeeded; input.focus(); return; }
+  // The same name picks up where it left off. A different name is a different person.
+  if (name !== state.name) { state = { ...blank(), name }; picked = null; }
+  entry.name = name;
+  saveDraft(state.step);
+  go(state.step, { ...centerOf(btn), ...LIGHT_BLOOM });
+}
+
+async function openSealed(input, btn, msg) {
+  const code = input.value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(code)) { msg.textContent = t().codeShort; input.focus(); return; }
+  btn.disabled = true; btn.textContent = t().opening;
+  try {
+    const saved = await openCapsule(code);
+    state = { ...blank(), ...saved, code };
+    go('end', { ...centerOf(btn), ...LIGHT_BLOOM });
+  } catch (err) {
+    msg.textContent = { not_found: t().codeWrong, not_ready: t().notReady }[err.message] || t().offline;
+    btn.disabled = false; btn.textContent = t().open;
+  }
+}
+
+// The code is saved with the draft first, so a retry after a lost reply reuses it
+// instead of sealing a second copy.
+async function seal() {
+  for (let tries = 0; ; tries++) {
+    state.code ||= newCode();
+    saveDraft(5);
+    try {
+      return await sealCapsule(state.code, answers());
+    } catch (err) {
+      if (err.message !== 'taken' || tries === 4) throw err;
+      state.code = '';
+    }
+  }
+}
 
 backBtn.addEventListener('click', back);
 progress.addEventListener('click', (e) => {
@@ -109,6 +147,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('clic
 
 const VIEWS = {
   welcome() {
+    const returning = entry.returning;
     stage.innerHTML = `
       <section class="screen welcome">
         <h1 class="poem">${t().poem.map((l) => `<span>${l}</span>`).join(' ')}</h1>
@@ -116,54 +155,33 @@ const VIEWS = {
           <p class="kicker">${t().title}</p>
           <p class="lead">${t().invite}</p>
           <form class="glass gate" novalidate>
-            <label for="name">${t().nameLabel}</label>
-            <input id="name" name="name" maxlength="${NAME_LIMIT}" autocomplete="name" spellcheck="false"
-              aria-describedby="gate-msg" value="${esc(entry.name)}" />
-            <label for="code">${t().codeLabel}</label>
+            <label for="entry">${returning ? t().codeLabel : t().nameLabel}</label>
             <div class="gate-row">
-              <input id="code" name="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"
-                inputmode="text" aria-describedby="gate-msg" value="${esc(entry.code)}" />
-              <button class="btn" type="submit">${t().enter}</button>
+              ${returning
+                ? `<input id="entry" class="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="gate-msg" value="${esc(entry.code)}" />`
+                : `<input id="entry" maxlength="${NAME_LIMIT}" autocomplete="name" spellcheck="false" aria-describedby="gate-msg" value="${esc(entry.name)}" />`}
+              <button class="btn" type="submit">${returning ? t().open : t().enter}</button>
             </div>
             <p class="msg" id="gate-msg" role="alert"></p>
           </form>
-          <p class="privacy">${t().privacy}</p>
+          <div class="gate-foot">
+            <p class="privacy">${t().privacy}</p>
+            <button type="button" class="link">${returning ? t().noCode : t().haveCode}</button>
+          </div>
         </div>
       </section>`;
-    const form = $('form', stage), input = $('#code'), nameInput = $('#name'), msg = $('#gate-msg'), btn = $('.btn', form);
-    form.addEventListener('input', () => { msg.textContent = ''; entry = { name: nameInput.value, code: input.value }; });
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    const form = $('form', stage), input = $('#entry'), msg = $('#gate-msg'), btn = $('.btn', form);
+    input.addEventListener('input', () => { msg.textContent = ''; entry[returning ? 'code' : 'name'] = input.value; });
+    $('.gate-foot .link').addEventListener('click', () => {
       if (busy) return;
-      const value = input.value.trim().toUpperCase(), name = nameInput.value.replace(/\s+/g, ' ').trim();
-      const needName = () => { msg.textContent = t().nameNeeded; nameInput.focus(); };
-      if (!/^[A-Z0-9]{6}$/.test(value)) { msg.textContent = t().codeShort; input.focus(); return; }
-      // Same code, same visit: keep what is already on screen instead of reloading an older draft.
-      if (value === code) {
-        if (!name) { needName(); return; }
-        state.name = name;
-        go(Math.max(1, state.step), { ...centerOf(btn), ...LIGHT_BLOOM });
-        return;
-      }
-      btn.disabled = true; btn.textContent = t().opening;
-      try {
-        const saved = await openCapsule(value);
-        // Returning players may leave the name empty. A new capsule always needs one.
-        if (!saved?.sealedAt && !name && !saved?.name) {
-          btn.disabled = false; btn.textContent = t().enter;
-          needName();
-          return;
-        }
-        code = value;
-        state = { ...blank(), ...(saved || {}) };
-        if (!state.sealedAt && name) state.name = name;
-        entry = { name: state.name, code };
-        picked = null;
-        go(state.sealedAt ? 'end' : state.step, { ...centerOf(btn), ...LIGHT_BLOOM });
-      } catch (err) {
-        msg.textContent = { bad_code: t().codeWrong, not_ready: t().notReady }[err.message] || t().offline;
-        btn.disabled = false; btn.textContent = t().enter;
-      }
+      entry.returning = !returning;
+      render();
+      $('#entry').focus();
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (busy || btn.disabled) return;
+      if (returning) openSealed(input, btn, msg); else begin(input, btn, msg);
     });
   },
 
@@ -313,15 +331,8 @@ const VIEWS = {
       busy = true;
       btn.disabled = true; btn.textContent = t().sealing; msg.textContent = '';
       try {
-        let saved;
-        try {
-          saved = await saveCapsule(code, payload(), true);
-        } catch (err) {
-          // The seal may have landed even though its reply was lost.
-          if (err.message !== 'sealed') throw err;
-          saved = await openCapsule(code);
-        }
-        state = { ...state, ...saved };
+        state = { ...state, ...await seal() };
+        clearDraft();
         busy = false;
         go('end', { ...centerOf(bottle), ...LIGHT_BLOOM });
       } catch {
@@ -341,6 +352,7 @@ const VIEWS = {
           <cite>${t().sign}</cite>
         </blockquote>
         <div class="keepsake">
+          <p class="code-tag"><span>${t().yourCode}</span><b>${esc(state.code)}</b></p>
           <canvas class="card" role="img" aria-label="${t().cardAlt}"></canvas>
           <div class="keepsake-row">
             <button type="button" class="btn" disabled>${t().saving}</button>
@@ -350,7 +362,13 @@ const VIEWS = {
         </div>
       </section>`;
     const canvas = $('.card'), btn = $('.keepsake .btn');
-    $('.keepsake .link').addEventListener('click', () => { code = ''; entry = { name: '', code: '' }; state = blank(); picked = null; go('welcome'); });
+    $('.keepsake .link').addEventListener('click', () => {
+      // Looking at a sealed card must not lose somebody's unfinished draft on this device.
+      state = { ...blank(), ...(readDraft() || {}) };
+      entry = { name: state.name, code: '', returning: false };
+      picked = null;
+      go('welcome');
+    });
     prepareCard(canvas, btn);
   },
 };

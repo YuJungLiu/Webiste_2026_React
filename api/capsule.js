@@ -1,7 +1,5 @@
 // Time capsule storage. Used only by /capsule.
-// Requires a private Vercel Blob store connected to the project, and the
-// CAPSULE_CODES env var: comma-separated six-character codes.
-/* global process */
+// Requires a private Vercel Blob store connected to the project.
 import { get, put } from '@vercel/blob';
 
 const SYMBOLS = ['saule', 'aka', 'laima', 'mara', 'jumis', 'zalktis', 'udens', 'koks'];
@@ -32,35 +30,35 @@ function clean(data) {
     prophecy: text(data?.prophecy),
     wish: text(data?.wish),
     scents: [...new Set(scents)].filter((id) => SCENTS.includes(id)).slice(0, MAX_SCENTS),
-    step: Number.isInteger(data?.step) ? Math.min(5, Math.max(1, data.step)) : 1,
   };
 }
 
 const isComplete = (c) => c.name && c.symbol && c.color && c.prophecy && c.wish && c.scents.length > 0;
+const sameAnswers = (a, b) => JSON.stringify(clean(a)) === JSON.stringify(clean(b));
 
 export async function POST(request) {
-  const codes = (process.env.CAPSULE_CODES || '').toUpperCase().split(/[\s,]+/).filter(Boolean);
-  if (!codes.length) return reply(503, { error: 'not_ready' });
-
   const body = await request.json().catch(() => null);
   const code = typeof body?.code === 'string' ? body.code.trim().toUpperCase() : '';
-  if (!/^[A-Z0-9]{6}$/.test(code) || !codes.includes(code)) return reply(401, { error: 'bad_code' });
+  if (!/^[A-Z0-9]{6}$/.test(code)) return reply(400, { error: 'bad_request' });
 
   try {
-    const existing = await read(code);
-    if (body.action === 'open') return reply(200, { capsule: existing });
-    if (body.action !== 'save') return reply(400, { error: 'bad_request' });
-    if (existing?.sealedAt) return reply(409, { error: 'sealed' });
+    if (body.action === 'open') {
+      const capsule = await read(code);
+      return capsule ? reply(200, { capsule }) : reply(404, { error: 'not_found' });
+    }
+    if (body.action !== 'seal') return reply(400, { error: 'bad_request' });
 
     const capsule = clean(body.data);
-    if (body.seal && !isComplete(capsule)) return reply(400, { error: 'incomplete' });
-    const now = new Date().toISOString();
-    capsule.updatedAt = now;
-    capsule.sealedAt = body.seal ? now : null;
+    if (!isComplete(capsule)) return reply(400, { error: 'incomplete' });
 
+    // A sealed capsule never changes. A repeat of the same answers is a retry whose reply was lost.
+    const existing = await read(code);
+    if (existing) return sameAnswers(existing, capsule) ? reply(200, { capsule: existing }) : reply(409, { error: 'taken' });
+
+    capsule.sealedAt = new Date().toISOString();
     await put(pathFor(code), JSON.stringify(capsule), {
       access: 'private',
-      allowOverwrite: true,
+      allowOverwrite: false,
       contentType: 'application/json',
       cacheControlMaxAge: 60,
     });
