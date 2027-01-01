@@ -65,7 +65,7 @@ export const COLOR_NAMES = [
 export const T = {
   zh: {
     title: '時光膠囊 2027',
-    poem: ['小熊彼得走到了森林的入口，', '接下來該去哪裡呢？'],
+    poem: ['小熊拉比走到了森林的入口，', '接下來該去哪裡呢？'],
     invite: '給新的一年留下一點期許，明年一起打開。',
     privacy: '你寫的我會保密，明年只公布整體統計。',
     nameLabel: '你的名字',
@@ -127,13 +127,13 @@ export const T = {
     close: '關閉',
     leave: '回到首頁',
     cardAlt: '你的 2027 祝福卡：小熊坐在森林的篝火旁',
-    blessing: ['小熊彼得一路走到森林深處。', '篝火燒著，', '散發著淡淡的木材清香。', '他決定坐下來，', '看著陽光從樹的縫隙灑落，', '忽然覺得，', '今天、明天，', '其實都挺不錯的。'],
+    blessing: ['小熊拉比一路走到森林深處。', '篝火燒著，', '散發著淡淡的木材清香。', '他決定坐下來，', '看著陽光從樹的縫隙灑落，', '忽然覺得，', '今天、明天，', '其實都挺不錯的。'],
     sign: '——有容 2027.1.1',
     cardSymbol: '守護', cardColor: '此刻', cardScent: '香氣', cardProphecy: '我預見',
   },
   en: {
     title: 'Time Capsule 2027',
-    poem: ['Peter the little bear has reached the edge of the forest.', 'Where should he go from here?'],
+    poem: ['Rabi the little bear has reached the edge of the forest.', 'Where should he go from here?'],
     invite: 'Leave the year a hope, and we will open it next year.',
     privacy: 'I will keep your words private. Next year, only overall statistics are shared.',
     nameLabel: 'Your name',
@@ -195,7 +195,7 @@ export const T = {
     close: 'Close',
     leave: 'Back to the start',
     cardAlt: 'Your 2027 blessing card: a little bear sitting by a campfire in the forest',
-    blessing: ['Peter the little bear walked deep into the forest.', 'A campfire was burning, giving off a faint, clean scent of wood.', 'He decided to sit down and watch the sunlight fall through the gaps in the trees,', 'and it came to him that today, and tomorrow, are really rather nice.'],
+    blessing: ['Rabi the little bear walked deep into the forest.', 'A campfire was burning, giving off a faint, clean scent of wood.', 'He decided to sit down and watch the sunlight fall through the gaps in the trees,', 'and it came to him that today, and tomorrow, are really rather nice.'],
     sign: '— Yu-Jung 2027.1.1',
     cardSymbol: 'Sign', cardColor: 'Color', cardScent: 'Scent', cardProphecy: 'I foresee',
   },

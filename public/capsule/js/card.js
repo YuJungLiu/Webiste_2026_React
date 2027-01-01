@@ -307,7 +307,7 @@ function record(ctx, canvas, state, lang, tint) {
   }
 }
 
-// Peter on his way through the forest: a strip with one standing frame, then a walk cycle.
+// Rabi on his way through the forest: a strip with one standing frame, then a walk cycle.
 export const WALK_FRAMES = 8;
 export function drawWalker(canvas, hex) {
   const fw = 440, fh = 310, k = 0.75;

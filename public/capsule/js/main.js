@@ -22,7 +22,7 @@ addEventListener('resize', growForest); growForest();
 const DEFAULT_COLOR = '#7C9CB0';
 const themeColor = $('meta[name="theme-color"]'), PAPER = themeColor.content;
 
-// Peter stands at the foot of the page and walks on with every step, wearing the chosen color.
+// Rabi stands at the foot of the page and walks on with every step, wearing the chosen color.
 const bear = $('#bear'), walker = $('canvas', bear);
 let bearAt = 0, scarf = '', restTimer;
 function walkTo(depth) {

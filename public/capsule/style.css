@@ -41,7 +41,7 @@ button { cursor: pointer; touch-action: manipulation; }
   -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 55%, transparent 96%); mask-image: linear-gradient(transparent, #000 35%, #000 55%, transparent 96%);
 }
 body:has(#stage.leaving) :is(#forest, #bear) { opacity: 0; transition-duration: 2.4s, 0.5s; }
-/* Peter stands at the end of the page, below the content, and walks right as the steps go by. */
+/* Rabi stands at the end of the page, below the content, and walks right as the steps go by. */
 #bear {
   --tall: clamp(50px, 8svh, 74px);
   position: absolute; z-index: -1; left: 4%; bottom: 1.6svh; height: var(--tall); width: calc(var(--tall) * 1.42); overflow: hidden; pointer-events: none;
@@ -323,7 +323,7 @@ button.row:hover { background: rgba(255, 255, 255, 0.5); }
   .bar-back span { display: none; }
   .bar-back { min-width: 44px; }
   .lang button { min-width: 36px; }
-  /* Room at the end of every page for Peter and the trees. */
+  /* Room at the end of every page for Rabi and the trees. */
   .screen { padding: 104px var(--edge) calc(8svh + 3rem); gap: 2rem; }
   .head p { margin-top: 0.9rem; line-height: 1.85; }
 
